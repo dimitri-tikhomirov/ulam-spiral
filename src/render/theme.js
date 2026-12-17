@@ -29,6 +29,21 @@ function relativeLuminance({ r, g, b }) {
   );
 }
 
+const darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+export function syncThemeToken(theme) {
+  const effectiveTheme =
+    theme === 'system' ? (darkMediaQuery.matches ? 'dark' : 'light') : theme;
+  document.documentElement.dataset.theme = effectiveTheme;
+}
+
+export function subscribeSystemTheme(listener) {
+  darkMediaQuery.addEventListener('change', listener);
+  return () => {
+    darkMediaQuery.removeEventListener('change', listener);
+  };
+}
+
 export function syncAccentTokens(color, customColor) {
   const rootStyle = document.documentElement.style;
   const accentValue =

@@ -1,11 +1,15 @@
 import { initInfoCard } from './components/info-card.js';
 import { initSettingsPanel } from './components/settings-panel.js';
 import { initTooltip } from './components/tooltip.js';
-import { initViewControls } from './components/view-controls.js';
 import { initPanZoom } from './input/pan-zoom.js';
 import { createLayout } from './render/layout.js';
 import { createRenderer } from './render/renderer.js';
-import { readCanvasTheme, syncAccentTokens } from './render/theme.js';
+import {
+  readCanvasTheme,
+  subscribeSystemTheme,
+  syncAccentTokens,
+  syncThemeToken,
+} from './render/theme.js';
 import { createView } from './render/view.js';
 import { defaultSettings } from './state/settings.js';
 import { createStore } from './state/store.js';
@@ -15,16 +19,20 @@ const store = createStore(defaultSettings);
 const canvas = document.querySelector('.spiral');
 const infoRoot = document.querySelector('.info');
 const settingsRoot = document.querySelector('.settings');
-const viewControlsRoot = document.querySelector('.view-controls');
 const tooltipRoot = document.querySelector('.tooltip');
 
 const initialState = store.get();
+syncThemeToken(initialState.theme);
 syncAccentTokens(initialState.color, initialState.customColor);
 let canvasTheme = readCanvasTheme();
 
 const view = createView(initialState.size);
 const layout = createLayout();
-layout.buildMask(initialState.size, initialState.rotation);
+layout.buildMask(
+  initialState.size,
+  initialState.rotation,
+  initialState.startDirection
+);
 layout.recolor(canvasTheme.accentRgb, initialState.circleScale);
 
 const renderer = createRenderer(
@@ -36,13 +44,12 @@ const renderer = createRenderer(
 );
 
 initInfoCard(infoRoot, store);
-initSettingsPanel(settingsRoot, store);
 
 const tooltip = initTooltip(tooltipRoot, canvas, view, store, (cell) => {
   renderer.setHoveredCell(cell);
 });
 
-initViewControls(viewControlsRoot, view, () => {
+initSettingsPanel(settingsRoot, store, view, () => {
   renderer.requestRender();
   tooltip.refresh();
 });
@@ -59,22 +66,44 @@ initPanZoom(
   }
 );
 
+function refreshTheme(state) {
+  syncThemeToken(state.theme);
+  syncAccentTokens(state.color, state.customColor);
+  canvasTheme = readCanvasTheme();
+  layout.recolor(canvasTheme.accentRgb, state.circleScale);
+  renderer.requestRender();
+}
+
+subscribeSystemTheme(() => {
+  const state = store.get();
+  if (state.theme !== 'system') return;
+  refreshTheme(state);
+});
+
 store.subscribe((state, prevState) => {
   const sizeChanged = state.size !== prevState.size;
   const rotationChanged = state.rotation !== prevState.rotation;
+  const startDirectionChanged =
+    state.startDirection !== prevState.startDirection;
+  const themeChanged = state.theme !== prevState.theme;
   const colorChanged =
     state.color !== prevState.color ||
     state.customColor !== prevState.customColor;
 
-  if (colorChanged) {
+  if (themeChanged || colorChanged) {
+    syncThemeToken(state.theme);
     syncAccentTokens(state.color, state.customColor);
     canvasTheme = readCanvasTheme();
   }
 
-  if (sizeChanged || rotationChanged) {
-    layout.buildMask(state.size, state.rotation);
+  if (sizeChanged || rotationChanged || startDirectionChanged) {
+    layout.buildMask(state.size, state.rotation, state.startDirection);
     layout.recolor(canvasTheme.accentRgb, state.circleScale);
-  } else if (colorChanged || state.circleScale !== prevState.circleScale) {
+  } else if (
+    themeChanged ||
+    colorChanged ||
+    state.circleScale !== prevState.circleScale
+  ) {
     layout.recolor(canvasTheme.accentRgb, state.circleScale);
   }
 

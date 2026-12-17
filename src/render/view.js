@@ -1,4 +1,4 @@
-import { MAX_CELL, MAX_FIT_CELL } from '../config.js';
+import { MAX_CELL, MAX_FIT_CELL, MIN_GRID_PX } from '../config.js';
 
 export function createView(initialSize) {
   let size = initialSize;
@@ -22,8 +22,12 @@ export function createView(initialSize) {
     return Math.min(minDim / size, MAX_FIT_CELL);
   }
 
+  function getMinScale() {
+    return Math.min(getFitScale(), MIN_GRID_PX / size);
+  }
+
   function clamp() {
-    const minScale = getFitScale();
+    const minScale = getMinScale();
     scale = Math.min(MAX_CELL, Math.max(minScale, scale));
 
     const halfGridPx = (size * scale) / 2;
@@ -82,7 +86,7 @@ export function createView(initialSize) {
   }
 
   function zoomAt(screenX, screenY, factor) {
-    const minScale = getFitScale();
+    const minScale = getMinScale();
     const nextScale = Math.min(MAX_CELL, Math.max(minScale, scale * factor));
 
     if (nextScale === scale) return false;

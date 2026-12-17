@@ -1,13 +1,17 @@
 /* Canvas and floating element positions
 ----------------------------------------------------------------------------- */
 .spiral {
-  cursor: grab;
+  cursor: default;
   display: block;
   height: 100%;
   inset: 0;
   position: fixed;
   touch-action: none;
   width: 100%;
+}
+
+.spiral[data-pan-cursor] {
+  cursor: grab;
 }
 
 .spiral[data-dragging] {
@@ -26,13 +30,6 @@
   right: var(--edge-offset);
   top: var(--edge-offset);
   width: var(--panel-width);
-  z-index: 10;
-}
-
-.view-controls {
-  bottom: var(--edge-offset);
-  position: fixed;
-  right: var(--edge-offset);
   z-index: 10;
 }
 

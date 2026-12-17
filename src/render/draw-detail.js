@@ -36,7 +36,7 @@ export function drawDetail(
   hoveredCell
 ) {
   const { size, width, height, scale, offsetX, offsetY } = viewState;
-  const { rotation, showNumbers, circleScale } = settings;
+  const { rotation, startDirection, showNumbers, circleScale } = settings;
   const mask = layout.getMask();
   const half = (size - 1) / 2;
 
@@ -161,7 +161,7 @@ export function drawDetail(
         const rowOffset = (row + half) * size + half;
 
         for (let col = colStart; col <= colEnd; col += 1) {
-          const n = numberAt(col, y, rotation);
+          const n = numberAt(col, y, rotation, startDirection);
           const d = countDigits(n);
           const alpha = alphas[d];
           if (alpha <= 0) continue;

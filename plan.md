@@ -31,7 +31,7 @@ Ulam spiral. A visual math project.
 ## Features
 
 - We need to efficiently calculate prime numbers.
-- Pan and zoom. No zoom buttons. But very briefly mention somewhere to the user that they can pan and zoom. Add a few standard ways to zoom, including the `+` and `-` keys. Add a reset view option.
+- Pan and zoom. No zoom buttons. But very briefly mention in the information panel to the user that they can pan and zoom. Perhaps don't mention the exact methods, because they might vary by device. Add a few standard ways to zoom, including the `+` and `-` keys.
 - Numbers show in a popup when the user hovers over their squares. Also in the popup: prime or composite, number of divisors, prime factorization.
 
 ## Later features
@@ -39,7 +39,6 @@ Ulam spiral. A visual math project.
 Features we will implement later which might be useful to set up for from the start:
 
 - Variable circle size. It might even be larger than the square (with overlapping circles).
-- A dark theme.
 - A responsive design that works on phones too.
 - More settings.
 - Saving and loading settings from file.
@@ -48,8 +47,12 @@ Features we will implement later which might be useful to set up for from the st
 
 - **Size**: Add a draggable slider. Allow the side of 11-1001. Add a field next to the slider. Mention "side", so the user understands this. Changing the size resets and refits the view.
 - **Rotation**: Since there are only two options, do not make this a dropdown.
+- **Starting direction**: Right, top, left, down.
 - **Show numbers**: A checkbox. Auto-hide the numbers when they get too small even if they are checked.
-- **Color**: Highlight color. Use it for the UI too, not only for circles. A few predefined options: green (teal), red, blue, yellow, purple, black (monochrome). Include a minimalist system color picker option.
+- **Theme**: Follows system by default, but can be switched to light or dark.
+- **Color**: Highlight color. A few predefined options: green (default), red, blue, yellow, purple, black (monochrome). Include a minimalist system color picker option.
+- **Reset view**.
+- **Reset settings**.
 
 ## Technologies
 

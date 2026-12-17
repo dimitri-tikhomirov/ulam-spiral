@@ -32,7 +32,7 @@
       <dd class="info-stat-value" data-stat="largest">—</dd>
     </div>
   </dl>
-  <p class="info-hint">Drag to pan. Scroll or press + / − to zoom.</p>
+  <p class="info-hint">Pan and zoom to explore.</p>
 </section>
 
 <aside class="panel settings" aria-label="Settings">
@@ -78,6 +78,28 @@
     </div>
   </fieldset>
 
+  <fieldset class="field field-group">
+    <legend class="field-label">Starting direction</legend>
+    <div class="segmented segmented-four" role="radiogroup">
+      <label class="segmented-option">
+        <input type="radio" name="startDirection" value="right" checked>
+        <span>Right</span>
+      </label>
+      <label class="segmented-option">
+        <input type="radio" name="startDirection" value="top">
+        <span>Top</span>
+      </label>
+      <label class="segmented-option">
+        <input type="radio" name="startDirection" value="left">
+        <span>Left</span>
+      </label>
+      <label class="segmented-option">
+        <input type="radio" name="startDirection" value="down">
+        <span>Down</span>
+      </label>
+    </div>
+  </fieldset>
+
   <div class="field">
     <label class="checkbox-field">
       <input class="checkbox" type="checkbox" name="showNumbers" checked>
@@ -89,10 +111,28 @@
   </div>
 
   <fieldset class="field field-group">
+    <legend class="field-label">Theme</legend>
+    <div class="segmented segmented-three" role="radiogroup">
+      <label class="segmented-option">
+        <input type="radio" name="theme" value="system" checked>
+        <span>System</span>
+      </label>
+      <label class="segmented-option">
+        <input type="radio" name="theme" value="light">
+        <span>Light</span>
+      </label>
+      <label class="segmented-option">
+        <input type="radio" name="theme" value="dark">
+        <span>Dark</span>
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset class="field field-group">
     <legend class="field-label">Color</legend>
     <div class="swatches">
-      <label class="swatch swatch-teal" title="Teal">
-        <input type="radio" name="color" value="teal" aria-label="Teal" checked>
+      <label class="swatch swatch-green" title="Green">
+        <input type="radio" name="color" value="green" aria-label="Green" checked>
       </label>
       <label class="swatch swatch-red" title="Red">
         <input type="radio" name="color" value="red" aria-label="Red">
@@ -106,8 +146,8 @@
       <label class="swatch swatch-purple" title="Purple">
         <input type="radio" name="color" value="purple" aria-label="Purple">
       </label>
-      <label class="swatch swatch-mono" title="Black">
-        <input type="radio" name="color" value="mono" aria-label="Black">
+      <label class="swatch swatch-mono" title="Monochrome">
+        <input type="radio" name="color" value="mono" aria-label="Monochrome">
       </label>
       <div class="swatch swatch-custom" title="Custom color" data-swatch-custom>
         <input
@@ -119,17 +159,23 @@
       </div>
     </div>
   </fieldset>
-</aside>
 
-<div class="view-controls">
-  <button
-    class="button"
-    type="button"
-    title="Reset view (0)"
-    data-action="reset-view"
-    disabled
-  >Reset view</button>
-</div>
+  <div class="settings-actions">
+    <button
+      class="button"
+      type="button"
+      title="Reset view (0)"
+      data-action="reset-view"
+      disabled
+    >Reset view</button>
+    <button
+      class="button"
+      type="button"
+      data-action="reset-settings"
+      disabled
+    >Reset settings</button>
+  </div>
+</aside>
 
 <div class="panel tooltip" data-hidden aria-hidden="true">
   <div class="tooltip-number" data-tooltip="number"></div>

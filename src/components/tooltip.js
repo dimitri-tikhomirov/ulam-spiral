@@ -94,6 +94,7 @@ export function initTooltip(root, canvas, view, store, onHoverCell) {
 
   function refresh() {
     if (isDragging || !isOverCanvas) {
+      delete canvas.dataset.panCursor;
       hide();
       return;
     }
@@ -101,14 +102,16 @@ export function initTooltip(root, canvas, view, store, onHoverCell) {
     const rect = canvas.getBoundingClientRect();
     const cell = view.screenToCell(pointerX - rect.left, pointerY - rect.top);
     if (!cell) {
+      canvas.dataset.panCursor = '';
       hide();
       return;
     }
 
+    delete canvas.dataset.panCursor;
     onHoverCell(cell);
 
-    const { rotation } = store.get();
-    const n = numberAt(cell.col, -cell.row, rotation);
+    const { rotation, startDirection } = store.get();
+    const n = numberAt(cell.col, -cell.row, rotation, startDirection);
     updateContent(n);
 
     if ('hidden' in root.dataset) {
@@ -133,11 +136,13 @@ export function initTooltip(root, canvas, view, store, onHoverCell) {
 
   document.addEventListener('pointerleave', () => {
     isOverCanvas = false;
+    delete canvas.dataset.panCursor;
     hide();
   });
 
   window.addEventListener('blur', () => {
     isOverCanvas = false;
+    delete canvas.dataset.panCursor;
     hide();
   });
 

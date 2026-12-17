@@ -4,6 +4,8 @@ import {
   MAX_SIZE,
   MIN_SIZE,
   ROTATIONS,
+  START_DIRECTIONS,
+  THEMES,
 } from '../config.js';
 
 const HEX_COLOR_RE = /^#[0-9a-f]{6}$/i;
@@ -11,8 +13,10 @@ const HEX_COLOR_RE = /^#[0-9a-f]{6}$/i;
 export const defaultSettings = {
   size: DEFAULT_SIZE,
   rotation: 'ccw',
+  startDirection: 'right',
   showNumbers: true,
-  color: 'teal',
+  theme: 'system',
+  color: 'green',
   customColor: '#d9772b',
   circleScale: 1,
 };
@@ -38,14 +42,23 @@ export function normalizeSettings(input) {
     ? input.rotation
     : defaultSettings.rotation;
 
+  const startDirection = START_DIRECTIONS.includes(input.startDirection)
+    ? input.startDirection
+    : defaultSettings.startDirection;
+
   const showNumbers =
     typeof input.showNumbers === 'boolean'
       ? input.showNumbers
       : defaultSettings.showNumbers;
 
+  const theme = THEMES.includes(input.theme)
+    ? input.theme
+    : defaultSettings.theme;
+
+  const rawColor = input.color === 'teal' ? 'green' : input.color;
   const color =
-    COLOR_PRESETS.includes(input.color) || input.color === 'custom'
-      ? input.color
+    COLOR_PRESETS.includes(rawColor) || rawColor === 'custom'
+      ? rawColor
       : defaultSettings.color;
 
   const customColor =
@@ -63,9 +76,22 @@ export function normalizeSettings(input) {
   return {
     size,
     rotation,
+    startDirection,
     showNumbers,
+    theme,
     color,
     customColor,
     circleScale,
   };
+}
+
+export function areDefaultSettings(state) {
+  const keys = Object.keys(defaultSettings);
+  for (let i = 0; i < keys.length; i += 1) {
+    const key = keys[i];
+    if (!Object.is(state[key], defaultSettings[key])) {
+      return false;
+    }
+  }
+  return true;
 }

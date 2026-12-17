@@ -1,3 +1,5 @@
+import { defaultSettings } from '../state/settings.js';
+
 export function initColorControl(root, store) {
   const radios = Array.from(root.querySelectorAll('input[name="color"]'));
   const customSwatch = root.querySelector('[data-swatch-custom]');
@@ -18,6 +20,9 @@ export function initColorControl(root, store) {
       customSwatch.dataset.checked = '';
     } else {
       delete customSwatch.dataset.checked;
+      if (state.customColor === defaultSettings.customColor) {
+        hasChosenCustom = false;
+      }
     }
 
     if (hasChosenCustom) {

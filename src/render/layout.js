@@ -4,15 +4,21 @@ import { numberAt } from '../math/spiral.js';
 export function createLayout() {
   let size = 0;
   let rotation = 'ccw';
+  let startDirection = 'right';
   let mask = new Uint8Array(0);
 
   const bitmap = document.createElement('canvas');
   const bitmapCtx = bitmap.getContext('2d');
   let imageData = null;
 
-  function buildMask(nextSize, nextRotation) {
+  function buildMask(
+    nextSize,
+    nextRotation,
+    nextStartDirection = 'right'
+  ) {
     size = nextSize;
     rotation = nextRotation;
+    startDirection = nextStartDirection;
 
     const total = size * size;
     if (mask.length !== total) {
@@ -25,7 +31,7 @@ export function createLayout() {
     for (let row = -half; row <= half; row += 1) {
       const y = -row;
       for (let col = -half; col <= half; col += 1) {
-        const n = numberAt(col, y, rotation);
+        const n = numberAt(col, y, rotation, startDirection);
         mask[index] = isPrime(n) ? 1 : 0;
         index += 1;
       }
