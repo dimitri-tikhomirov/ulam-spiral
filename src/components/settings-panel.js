@@ -1,6 +1,13 @@
-import { areDefaultSettings, defaultSettings } from '../state/settings.js';
+import {
+  areDefaultSettings,
+  defaultSettings,
+  parseSettings,
+  serializeSettings,
+} from '../state/settings.js';
 import { initColorControl } from './color-control.js';
 import { initSizeControl } from './size-control.js';
+
+const SETTINGS_FILENAME = 'ulam-spiral-settings.json';
 
 export function initSettingsPanel(root, store, view, onResetView) {
   initSizeControl(root, store);
@@ -14,10 +21,28 @@ export function initSettingsPanel(root, store, view, onResetView) {
   );
   const showNumbersCheckbox = root.querySelector('input[name="showNumbers"]');
   const themeRadios = Array.from(root.querySelectorAll('input[name="theme"]'));
+  const saveSettingsButton = root.querySelector(
+    '[data-action="save-settings"]'
+  );
+  const loadSettingsButton = root.querySelector(
+    '[data-action="load-settings"]'
+  );
   const resetViewButton = root.querySelector('[data-action="reset-view"]');
   const resetSettingsButton = root.querySelector(
     '[data-action="reset-settings"]'
   );
+  const fileInput = root.querySelector('[data-settings-file]');
+  const errorEl = root.querySelector('[data-settings-error]');
+
+  function setError(message) {
+    if (!message) {
+      errorEl.hidden = true;
+      errorEl.textContent = '';
+      return;
+    }
+    errorEl.textContent = message;
+    errorEl.hidden = false;
+  }
 
   function syncUI(state) {
     for (const radio of rotationRadios) {
@@ -62,12 +87,47 @@ export function initSettingsPanel(root, store, view, onResetView) {
     });
   }
 
+  saveSettingsButton.addEventListener('click', () => {
+    setError('');
+    const json = serializeSettings(store.get());
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = SETTINGS_FILENAME;
+    link.click();
+    setTimeout(() => {
+      URL.revokeObjectURL(url);
+    }, 1000);
+  });
+
+  loadSettingsButton.addEventListener('click', () => {
+    setError('');
+    fileInput.click();
+  });
+
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files?.[0];
+    fileInput.value = '';
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      const nextSettings = parseSettings(text);
+      setError('');
+      store.set(nextSettings);
+    } catch {
+      setError('Could not load settings from that file.');
+    }
+  });
+
   resetViewButton.addEventListener('click', () => {
     view.reset();
     onResetView();
   });
 
   resetSettingsButton.addEventListener('click', () => {
+    setError('');
     store.set(defaultSettings);
   });
 

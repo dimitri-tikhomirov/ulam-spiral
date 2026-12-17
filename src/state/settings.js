@@ -95,3 +95,15 @@ export function areDefaultSettings(state) {
   }
   return true;
 }
+
+export function serializeSettings(state) {
+  return `${JSON.stringify(state, null, 2)}\n`;
+}
+
+export function parseSettings(text) {
+  const parsed = JSON.parse(text);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('Settings file must contain a JSON object.');
+  }
+  return normalizeSettings(parsed);
+}
