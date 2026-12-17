@@ -1,0 +1,51 @@
+/* Info card
+----------------------------------------------------------------------------- */
+.info {
+  max-width: calc(100vw - 2 * var(--edge-offset));
+  min-width: 13.5rem;
+  padding: var(--panel-padding);
+}
+
+.info-title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  margin: 0 0 var(--space-3);
+}
+
+.info-stats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.info-stat {
+  align-items: baseline;
+  display: flex;
+  gap: var(--space-4);
+  justify-content: space-between;
+}
+
+.info-stat-label {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-tight);
+}
+
+.info-stat-value {
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+  margin: 0;
+}
+
+.info-hint {
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-relaxed);
+  margin: var(--space-3) 0 0;
+  padding-top: var(--space-2);
+}
