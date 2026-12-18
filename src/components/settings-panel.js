@@ -21,6 +21,9 @@ export function initSettingsPanel(root, store, view, onResetView) {
   const startDirectionRadios = Array.from(
     root.querySelectorAll('input[name="startDirection"]')
   );
+  const circleModeRadios = Array.from(
+    root.querySelectorAll('input[name="circleMode"]')
+  );
   const showNumbersCheckbox = root.querySelector('input[name="showNumbers"]');
   const showGridCheckbox = root.querySelector('input[name="showGrid"]');
   const themeRadios = Array.from(root.querySelectorAll('input[name="theme"]'));
@@ -54,6 +57,9 @@ export function initSettingsPanel(root, store, view, onResetView) {
     for (const radio of startDirectionRadios) {
       radio.checked = radio.value === state.startDirection;
     }
+    for (const radio of circleModeRadios) {
+      radio.checked = radio.value === state.circleMode;
+    }
     showNumbersCheckbox.checked = state.showNumbers;
     showGridCheckbox.checked = state.showGrid;
     for (const radio of themeRadios) {
@@ -77,6 +83,13 @@ export function initSettingsPanel(root, store, view, onResetView) {
     radio.addEventListener('change', () => {
       if (!radio.checked) return;
       store.set({ startDirection: radio.value });
+    });
+  }
+
+  for (const radio of circleModeRadios) {
+    radio.addEventListener('change', () => {
+      if (!radio.checked) return;
+      store.set({ circleMode: radio.value });
     });
   }
 

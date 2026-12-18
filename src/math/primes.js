@@ -48,11 +48,19 @@ export function countDivisors(n) {
   if (n <= 0) return 0;
   if (n === 1) return 1;
 
-  const factors = factorize(n);
+  let value = n;
   let divisors = 1;
 
-  for (let i = 0; i < factors.length; i += 1) {
-    divisors *= factors[i][1] + 1;
+  while (value > 1) {
+    const prime = spf[value] === 0 ? value : spf[value];
+    let exponent = 0;
+
+    while (value % prime === 0) {
+      value /= prime;
+      exponent += 1;
+    }
+
+    divisors *= exponent + 1;
   }
 
   return divisors;

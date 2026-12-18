@@ -1,4 +1,5 @@
 import {
+  CIRCLE_MODES,
   COLOR_PRESETS,
   DEFAULT_SIZE,
   MAX_SIZE,
@@ -14,6 +15,7 @@ export const defaultSettings = {
   size: DEFAULT_SIZE,
   rotation: 'ccw',
   startDirection: 'right',
+  circleMode: 'primes',
   showNumbers: true,
   showGrid: true,
   theme: 'dark',
@@ -46,6 +48,10 @@ export function normalizeSettings(input) {
   const startDirection = START_DIRECTIONS.includes(input.startDirection)
     ? input.startDirection
     : defaultSettings.startDirection;
+
+  const circleMode = CIRCLE_MODES.includes(input.circleMode)
+    ? input.circleMode
+    : defaultSettings.circleMode;
 
   const showNumbers =
     typeof input.showNumbers === 'boolean'
@@ -83,6 +89,7 @@ export function normalizeSettings(input) {
     size,
     rotation,
     startDirection,
+    circleMode,
     showNumbers,
     showGrid,
     theme,

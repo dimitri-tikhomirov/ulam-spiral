@@ -31,7 +31,8 @@ const layout = createLayout();
 layout.buildMask(
   initialState.size,
   initialState.rotation,
-  initialState.startDirection
+  initialState.startDirection,
+  initialState.circleMode
 );
 layout.recolor(canvasTheme.accentRgb, initialState.circleScale);
 
@@ -88,6 +89,7 @@ store.subscribe((state, prevState) => {
   const rotationChanged = state.rotation !== prevState.rotation;
   const startDirectionChanged =
     state.startDirection !== prevState.startDirection;
+  const circleModeChanged = state.circleMode !== prevState.circleMode;
   const themeChanged = state.theme !== prevState.theme;
   const colorChanged =
     state.color !== prevState.color ||
@@ -99,8 +101,18 @@ store.subscribe((state, prevState) => {
     canvasTheme = readCanvasTheme();
   }
 
-  if (sizeChanged || rotationChanged || startDirectionChanged) {
-    layout.buildMask(state.size, state.rotation, state.startDirection);
+  if (
+    sizeChanged ||
+    rotationChanged ||
+    startDirectionChanged ||
+    circleModeChanged
+  ) {
+    layout.buildMask(
+      state.size,
+      state.rotation,
+      state.startDirection,
+      state.circleMode
+    );
     layout.recolor(canvasTheme.accentRgb, state.circleScale);
   } else if (
     themeChanged ||

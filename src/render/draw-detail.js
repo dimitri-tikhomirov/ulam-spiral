@@ -1,3 +1,4 @@
+import { DIVISOR_CIRCLE_ALPHA, DIVISOR_RADIUS_UNIT } from '../config.js';
 import { numberAt } from '../math/spiral.js';
 
 let cachedFontFamily = '';
@@ -36,9 +37,16 @@ export function drawDetail(
   hoveredCell
 ) {
   const { size, width, height, scale, offsetX, offsetY } = viewState;
-  const { rotation, startDirection, showNumbers, showGrid, circleScale } =
-    settings;
-  const mask = layout.getMask();
+  const {
+    rotation,
+    startDirection,
+    circleMode,
+    showNumbers,
+    showGrid,
+    circleScale,
+  } = settings;
+  const values = layout.getValues();
+  const maxValue = layout.getMaxValue();
   const half = (size - 1) / 2;
 
   // Background and grid surface
@@ -112,24 +120,61 @@ export function drawDetail(
     }
   }
 
-  // Prime circles
+  // Circles
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const radius = 0.5 * scale * circleScale;
 
-  ctx.fillStyle = theme.accent;
-  ctx.beginPath();
-  for (let row = rowStart; row <= rowEnd; row += 1) {
-    const cy = offsetY + row * scale;
-    const rowOffset = (row + half) * size + half;
+  if (circleMode === 'divisors') {
+    const radiusUnit = DIVISOR_RADIUS_UNIT * scale * circleScale;
+    const pad = Math.ceil(maxValue * DIVISOR_RADIUS_UNIT * circleScale);
+    const drawColStart = Math.max(-half, colStart - pad);
+    const drawColEnd = Math.min(half, colEnd + pad);
+    const drawRowStart = Math.max(-half, rowStart - pad);
+    const drawRowEnd = Math.min(half, rowEnd + pad);
 
-    for (let col = colStart; col <= colEnd; col += 1) {
-      if (mask[rowOffset + col] !== 1) continue;
-      const cx = offsetX + col * scale;
-      ctx.moveTo(cx + radius, cy);
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.save();
+    ctx.fillStyle = theme.accent;
+    ctx.globalAlpha = DIVISOR_CIRCLE_ALPHA;
+
+    for (let row = drawRowStart; row <= drawRowEnd; row += 1) {
+      const cy = offsetY + row * scale;
+      const rowOffset = (row + half) * size + half;
+
+      for (let col = drawColStart; col <= drawColEnd; col += 1) {
+        const d = values[rowOffset + col];
+        if (d === 0) continue;
+
+        const cx = offsetX + col * scale;
+        const radius = d * radiusUnit;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
+
+    ctx.restore();
+  } else {
+    const radius = 0.5 * scale * circleScale;
+    const pad = Math.max(0, Math.ceil(0.5 * circleScale - 0.5));
+    const drawColStart = Math.max(-half, colStart - pad);
+    const drawColEnd = Math.min(half, colEnd + pad);
+    const drawRowStart = Math.max(-half, rowStart - pad);
+    const drawRowEnd = Math.min(half, rowEnd + pad);
+
+    ctx.fillStyle = theme.accent;
+    ctx.beginPath();
+    for (let row = drawRowStart; row <= drawRowEnd; row += 1) {
+      const cy = offsetY + row * scale;
+      const rowOffset = (row + half) * size + half;
+
+      for (let col = drawColStart; col <= drawColEnd; col += 1) {
+        if (values[rowOffset + col] !== 1) continue;
+        const cx = offsetX + col * scale;
+        ctx.moveTo(cx + radius, cy);
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      }
+    }
+    ctx.fill();
   }
-  ctx.fill();
 
   // Numbers
   if (showNumbers) {
@@ -158,6 +203,10 @@ export function drawDetail(
       let lastPrime = -1;
       let lastAlpha = -1;
 
+      if (circleMode === 'divisors') {
+        ctx.fillStyle = theme.text;
+      }
+
       for (let row = rowStart; row <= rowEnd; row += 1) {
         const cy = offsetY + row * scale;
         const y = -row;
@@ -179,10 +228,12 @@ export function drawDetail(
             lastAlpha = alpha;
           }
 
-          const prime = mask[rowOffset + col];
-          if (prime !== lastPrime) {
-            ctx.fillStyle = prime === 1 ? theme.onAccent : theme.textMuted;
-            lastPrime = prime;
+          if (circleMode === 'primes') {
+            const prime = values[rowOffset + col];
+            if (prime !== lastPrime) {
+              ctx.fillStyle = prime === 1 ? theme.onAccent : theme.textMuted;
+              lastPrime = prime;
+            }
           }
 
           const cx = offsetX + col * scale;

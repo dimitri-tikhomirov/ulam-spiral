@@ -23,4 +23,8 @@ export const COLOR_PRESETS = [
 
 export const ROTATIONS = ['ccw', 'cw'];
 export const START_DIRECTIONS = ['right', 'top', 'left', 'down'];
+export const CIRCLE_MODES = ['primes', 'divisors'];
 export const THEMES = ['system', 'light', 'dark'];
+
+export const DIVISOR_RADIUS_UNIT = 1 / 32;
+export const DIVISOR_CIRCLE_ALPHA = 0.35;
