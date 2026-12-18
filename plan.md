@@ -11,21 +11,11 @@ Ulam spiral. A visual math project.
 - A floating settings panel at the top right.
 - A small floating card at the top left with the title and a little information: total numbers, total number of primes, prime density, largest prime.
 
-## General UI design
-
-- A clean, minimalist design.
-- Dense spacing for the larger layout, but reasonable spacing inside elements for usability.
-- Small border radius.
-- Mostly white-gray design, with a highlight color.
-- The defaul highlight color is green-teal.
-- Pick good colors for use in web design. They should not be overly saturated, they should work well for highlighting, etc. If there are multiple colors, choose good complementary colors.
-- Minimal animations and transitions. The ones used should be subtle, fast, and snappy.
-- Do not bundle fonts for now, but specify a good font stack with fonts for various platforms. Start with good commonly installed custom fonts, then good modern system fonts, then fallbacks.
-- For long text, prefer larger line height.
-
 ## Appearance
 
-- Large colored circles inside prime number squares. For now, make circles touch the cell borders.
+- Mostly white-gray design, with a highlight color.
+- The defaul highlight color is green-teal.
+- Large colored circles inside prime number squares. At first, make circles touch the cell borders.
 - Grid borders should be subtle to not distract from the patterns.
 
 ## Features
@@ -36,12 +26,10 @@ Ulam spiral. A visual math project.
 
 ## Later features
 
-Features we will implement later which might be useful to set up for from the start:
+Features we will implement later which might be useful to set up for in advance:
 
 - Variable circle size. It might even be larger than the square (with overlapping circles).
-- A responsive design that works on phones too.
 - More settings.
-- Saving and loading settings from file.
 
 ## Settings
 
@@ -51,15 +39,7 @@ Features we will implement later which might be useful to set up for from the st
 - **Show numbers**: A checkbox. Auto-hide the numbers when they get too small even if they are checked.
 - **Theme**: Follows system by default, but can be switched to light or dark.
 - **Color**: Highlight color. A few predefined options: green (default), red, blue, yellow, purple, black (monochrome). Include a minimalist system color picker option.
+- **Save settings**: To file.
+- **Load settings**: From file.
 - **Reset view**.
 - **Reset settings**.
-
-## Technologies
-
-- Minimal dependencies in general. But some dependencies might be fine if they make a lot of sense.
-- A web app running in the browser.
-- A well-structed, multi-file project. Split code by components for readability and maintainability.
-- Standard JavaScript and not TypeScript.
-- Use Vite for a dev server and to bundle for production.
-- No localStorage for settings for now.
-- No tests for now.

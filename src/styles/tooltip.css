@@ -2,7 +2,7 @@
 ----------------------------------------------------------------------------- */
 .tooltip {
   border-radius: var(--radius-sm);
-  min-width: 11.5rem;
+  min-width: 12.5rem;
   opacity: 1;
   padding: 8px 10px;
   transition: opacity var(--duration-fast) var(--ease-out);

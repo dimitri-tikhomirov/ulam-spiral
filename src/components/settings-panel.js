@@ -20,6 +20,7 @@ export function initSettingsPanel(root, store, view, onResetView) {
     root.querySelectorAll('input[name="startDirection"]')
   );
   const showNumbersCheckbox = root.querySelector('input[name="showNumbers"]');
+  const showGridCheckbox = root.querySelector('input[name="showGrid"]');
   const themeRadios = Array.from(root.querySelectorAll('input[name="theme"]'));
   const saveSettingsButton = root.querySelector(
     '[data-action="save-settings"]'
@@ -52,6 +53,7 @@ export function initSettingsPanel(root, store, view, onResetView) {
       radio.checked = radio.value === state.startDirection;
     }
     showNumbersCheckbox.checked = state.showNumbers;
+    showGridCheckbox.checked = state.showGrid;
     for (const radio of themeRadios) {
       radio.checked = radio.value === state.theme;
     }
@@ -78,6 +80,10 @@ export function initSettingsPanel(root, store, view, onResetView) {
 
   showNumbersCheckbox.addEventListener('change', () => {
     store.set({ showNumbers: showNumbersCheckbox.checked });
+  });
+
+  showGridCheckbox.addEventListener('change', () => {
+    store.set({ showGrid: showGridCheckbox.checked });
   });
 
   for (const radio of themeRadios) {

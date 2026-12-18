@@ -15,7 +15,8 @@ export const defaultSettings = {
   rotation: 'ccw',
   startDirection: 'right',
   showNumbers: true,
-  theme: 'system',
+  showGrid: true,
+  theme: 'dark',
   color: 'green',
   customColor: '#d9772b',
   circleScale: 1,
@@ -51,6 +52,11 @@ export function normalizeSettings(input) {
       ? input.showNumbers
       : defaultSettings.showNumbers;
 
+  const showGrid =
+    typeof input.showGrid === 'boolean'
+      ? input.showGrid
+      : defaultSettings.showGrid;
+
   const theme = THEMES.includes(input.theme)
     ? input.theme
     : defaultSettings.theme;
@@ -78,6 +84,7 @@ export function normalizeSettings(input) {
     rotation,
     startDirection,
     showNumbers,
+    showGrid,
     theme,
     color,
     customColor,

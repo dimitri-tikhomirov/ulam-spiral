@@ -36,7 +36,8 @@ export function drawDetail(
   hoveredCell
 ) {
   const { size, width, height, scale, offsetX, offsetY } = viewState;
-  const { rotation, startDirection, showNumbers, circleScale } = settings;
+  const { rotation, startDirection, showNumbers, showGrid, circleScale } =
+    settings;
   const mask = layout.getMask();
   const half = (size - 1) / 2;
 
@@ -73,40 +74,42 @@ export function drawDetail(
   if (colStart > colEnd || rowStart > rowEnd) return;
 
   // Grid lines in device pixels for crisp 1 px lines
-  const lineAlpha = clamp((scale - 5) / 7, 0, 1);
-  if (lineAlpha > 0) {
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalAlpha = lineAlpha;
-    ctx.strokeStyle = theme.gridLine;
-    ctx.lineWidth = 1;
+  if (showGrid) {
+    const lineAlpha = clamp((scale - 5) / 7, 0, 1);
+    if (lineAlpha > 0) {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = lineAlpha;
+      ctx.strokeStyle = theme.gridLine;
+      ctx.lineWidth = 1;
 
-    const xMinPx = Math.round(
-      Math.max(0, (offsetX + (colStart - 0.5) * scale) * dpr)
-    );
-    const xMaxPx = Math.round(
-      Math.min(width * dpr, (offsetX + (colEnd + 0.5) * scale) * dpr)
-    );
-    const yMinPx = Math.round(
-      Math.max(0, (offsetY + (rowStart - 0.5) * scale) * dpr)
-    );
-    const yMaxPx = Math.round(
-      Math.min(height * dpr, (offsetY + (rowEnd + 0.5) * scale) * dpr)
-    );
+      const xMinPx = Math.round(
+        Math.max(0, (offsetX + (colStart - 0.5) * scale) * dpr)
+      );
+      const xMaxPx = Math.round(
+        Math.min(width * dpr, (offsetX + (colEnd + 0.5) * scale) * dpr)
+      );
+      const yMinPx = Math.round(
+        Math.max(0, (offsetY + (rowStart - 0.5) * scale) * dpr)
+      );
+      const yMaxPx = Math.round(
+        Math.min(height * dpr, (offsetY + (rowEnd + 0.5) * scale) * dpr)
+      );
 
-    ctx.beginPath();
-    for (let col = colStart; col <= colEnd + 1; col += 1) {
-      const x = Math.floor((offsetX + (col - 0.5) * scale) * dpr) + 0.5;
-      ctx.moveTo(x, yMinPx);
-      ctx.lineTo(x, yMaxPx);
+      ctx.beginPath();
+      for (let col = colStart; col <= colEnd + 1; col += 1) {
+        const x = Math.floor((offsetX + (col - 0.5) * scale) * dpr) + 0.5;
+        ctx.moveTo(x, yMinPx);
+        ctx.lineTo(x, yMaxPx);
+      }
+      for (let row = rowStart; row <= rowEnd + 1; row += 1) {
+        const y = Math.floor((offsetY + (row - 0.5) * scale) * dpr) + 0.5;
+        ctx.moveTo(xMinPx, y);
+        ctx.lineTo(xMaxPx, y);
+      }
+      ctx.stroke();
+      ctx.restore();
     }
-    for (let row = rowStart; row <= rowEnd + 1; row += 1) {
-      const y = Math.floor((offsetY + (row - 0.5) * scale) * dpr) + 0.5;
-      ctx.moveTo(xMinPx, y);
-      ctx.lineTo(xMaxPx, y);
-    }
-    ctx.stroke();
-    ctx.restore();
   }
 
   // Prime circles

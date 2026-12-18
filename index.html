@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-US">
+<html lang="en-US" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -110,11 +110,20 @@
     </label>
   </div>
 
+  <div class="field">
+    <label class="checkbox-field">
+      <input class="checkbox" type="checkbox" name="showGrid" checked>
+      <span class="checkbox-text">
+        <span class="field-label">Show grid</span>
+      </span>
+    </label>
+  </div>
+
   <fieldset class="field field-group">
     <legend class="field-label">Theme</legend>
     <div class="segmented segmented-three" role="radiogroup">
       <label class="segmented-option">
-        <input type="radio" name="theme" value="system" checked>
+        <input type="radio" name="theme" value="system">
         <span>System</span>
       </label>
       <label class="segmented-option">
@@ -122,7 +131,7 @@
         <span>Light</span>
       </label>
       <label class="segmented-option">
-        <input type="radio" name="theme" value="dark">
+        <input type="radio" name="theme" value="dark" checked>
         <span>Dark</span>
       </label>
     </div>

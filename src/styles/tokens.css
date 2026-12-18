@@ -24,7 +24,7 @@
   --color-text: hsl(220 15% 16%);
   --color-text-muted: hsl(220 8% 44%);
 
-  --control-height: 2rem;
+  --control-height: 2.125rem;
 
   --duration-base: 150ms;
   --duration-fast: 100ms;
@@ -42,7 +42,7 @@
   --leading-tight: 1.25;
 
   --panel-padding: var(--space-4);
-  --panel-width: 17rem;
+  --panel-width: 19rem;
 
   --radius-lg: 6px;
   --radius-md: 4px;
@@ -58,10 +58,10 @@
   --space-4: 1rem;
   --space-5: 1.5rem;
 
-  --text-lg: 0.9375rem;
-  --text-md: 0.8125rem;
-  --text-sm: 0.75rem;
-  --text-xs: 0.6875rem;
+  --text-lg: 1.125rem;
+  --text-md: 0.9375rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.8125rem;
 
   --weight-medium: 500;
   --weight-regular: 400;
