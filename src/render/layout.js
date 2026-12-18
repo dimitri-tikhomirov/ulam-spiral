@@ -4,9 +4,10 @@ import { numberAt } from '../math/spiral.js';
 
 export function createLayout() {
   let size = 0;
+  let bitmapScale = 1;
   let rotation = 'ccw';
   let startDirection = 'right';
-  let circleMode = 'primes';
+  let circleMode = 'divisors';
   let values = new Uint16Array(0);
   let maxValue = 1;
   let alphaBuffer = new Float32Array(0);
@@ -19,9 +20,10 @@ export function createLayout() {
     nextSize,
     nextRotation,
     nextStartDirection = 'right',
-    nextCircleMode = 'primes'
+    nextCircleMode = 'divisors'
   ) {
     size = nextSize;
+    bitmapScale = size <= 501 ? 4 : 3;
     rotation = nextRotation;
     startDirection = nextStartDirection;
     circleMode = nextCircleMode;
@@ -50,85 +52,15 @@ export function createLayout() {
     }
 
     maxValue = nextMax;
-    bitmap.width = size;
-    bitmap.height = size;
-    imageData = bitmapCtx.createImageData(size, size);
+    const bitmapSize = size * bitmapScale;
+    bitmap.width = bitmapSize;
+    bitmap.height = bitmapSize;
+    imageData = bitmapCtx.createImageData(bitmapSize, bitmapSize);
   }
 
-  function recolorPrimes(data, accentRgb, circleScale) {
-    const total = values.length;
-    const alpha = Math.round(
-      Math.min(1, (Math.PI / 4) * circleScale * circleScale) * 255
-    );
+  function writeImageData(data, accentRgb, totalPixels) {
     const { r, g, b } = accentRgb;
-
-    for (let i = 0; i < total; i += 1) {
-      const offset = i * 4;
-      if (values[i] === 1) {
-        data[offset] = r;
-        data[offset + 1] = g;
-        data[offset + 2] = b;
-        data[offset + 3] = alpha;
-      } else {
-        data[offset + 3] = 0;
-      }
-    }
-  }
-
-  function recolorDivisors(data, accentRgb, circleScale) {
-    const total = values.length;
-    if (alphaBuffer.length !== total) {
-      alphaBuffer = new Float32Array(total);
-    } else {
-      alphaBuffer.fill(0);
-    }
-
-    const radiusUnit = DIVISOR_RADIUS_UNIT * circleScale;
-
-    for (let row = 0; row < size; row += 1) {
-      const rowStart = row * size;
-      for (let col = 0; col < size; col += 1) {
-        const d = values[rowStart + col];
-        if (d === 0) continue;
-
-        const radius = d * radiusUnit;
-        if (radius <= 0.5) {
-          const coverage = Math.min(1, Math.PI * radius * radius);
-          const c = DIVISOR_CIRCLE_ALPHA * coverage;
-          const idx = rowStart + col;
-          alphaBuffer[idx] += (1 - alphaBuffer[idx]) * c;
-          continue;
-        }
-
-        const outer = radius + 0.5;
-        const ceilR = Math.ceil(outer);
-        const maxDistSq = outer * outer;
-        const rMin = Math.max(0, row - ceilR);
-        const rMax = Math.min(size - 1, row + ceilR);
-        const cMin = Math.max(0, col - ceilR);
-        const cMax = Math.min(size - 1, col + ceilR);
-
-        for (let rr = rMin; rr <= rMax; rr += 1) {
-          const dy = rr - row;
-          const dySq = dy * dy;
-          const destRow = rr * size;
-
-          for (let cc = cMin; cc <= cMax; cc += 1) {
-            const dx = cc - col;
-            const distSq = dx * dx + dySq;
-            if (distSq >= maxDistSq) continue;
-
-            const coverage = Math.min(1, outer - Math.sqrt(distSq));
-            const c = DIVISOR_CIRCLE_ALPHA * coverage;
-            const idx = destRow + cc;
-            alphaBuffer[idx] += (1 - alphaBuffer[idx]) * c;
-          }
-        }
-      }
-    }
-
-    const { r, g, b } = accentRgb;
-    for (let i = 0; i < total; i += 1) {
+    for (let i = 0; i < totalPixels; i += 1) {
       const offset = i * 4;
       const a = Math.round(alphaBuffer[i] * 255);
       if (a > 0) {
@@ -140,6 +72,108 @@ export function createLayout() {
         data[offset + 3] = 0;
       }
     }
+  }
+
+  function splatCircle(cx, cy, radius, alpha, bitmapSize) {
+    const outer = radius + 0.5;
+    const maxDistSq = outer * outer;
+    const rMin = Math.max(0, Math.floor(cy - outer));
+    const rMax = Math.min(bitmapSize - 1, Math.floor(cy + outer));
+    const cMin = Math.max(0, Math.floor(cx - outer));
+    const cMax = Math.min(bitmapSize - 1, Math.floor(cx + outer));
+
+    for (let rr = rMin; rr <= rMax; rr += 1) {
+      const dy = rr + 0.5 - cy;
+      const dySq = dy * dy;
+      const destRow = rr * bitmapSize;
+
+      for (let cc = cMin; cc <= cMax; cc += 1) {
+        const dx = cc + 0.5 - cx;
+        const distSq = dx * dx + dySq;
+        if (distSq >= maxDistSq) continue;
+
+        const coverage = Math.min(1, outer - Math.sqrt(distSq));
+        const c = alpha * coverage;
+        const idx = destRow + cc;
+        alphaBuffer[idx] += (1 - alphaBuffer[idx]) * c;
+      }
+    }
+  }
+
+  function recolorPrimes(data, accentRgb, circleScale) {
+    const bitmapSize = size * bitmapScale;
+    const totalPixels = bitmapSize * bitmapSize;
+    if (alphaBuffer.length !== totalPixels) {
+      alphaBuffer = new Float32Array(totalPixels);
+    } else {
+      alphaBuffer.fill(0);
+    }
+
+    const radius = 0.5 * bitmapScale * circleScale;
+    const singlePixel = radius <= 0.5 && bitmapScale % 2 === 1;
+    const halfCell = (bitmapScale - 1) >> 1;
+
+    for (let row = 0; row < size; row += 1) {
+      const rowStart = row * size;
+      const cy = (row + 0.5) * bitmapScale;
+
+      for (let col = 0; col < size; col += 1) {
+        if (values[rowStart + col] !== 1) continue;
+
+        if (singlePixel) {
+          const idx =
+            (row * bitmapScale + halfCell) * bitmapSize +
+            (col * bitmapScale + halfCell);
+          const c = Math.min(1, Math.PI * radius * radius);
+          alphaBuffer[idx] += (1 - alphaBuffer[idx]) * c;
+        } else {
+          const cx = (col + 0.5) * bitmapScale;
+          splatCircle(cx, cy, radius, 1, bitmapSize);
+        }
+      }
+    }
+
+    writeImageData(data, accentRgb, totalPixels);
+  }
+
+  function recolorDivisors(data, accentRgb, circleScale) {
+    const bitmapSize = size * bitmapScale;
+    const totalPixels = bitmapSize * bitmapSize;
+    if (alphaBuffer.length !== totalPixels) {
+      alphaBuffer = new Float32Array(totalPixels);
+    } else {
+      alphaBuffer.fill(0);
+    }
+
+    const radiusUnit = DIVISOR_RADIUS_UNIT * bitmapScale * circleScale;
+    const oddScale = bitmapScale % 2 === 1;
+    const halfCell = (bitmapScale - 1) >> 1;
+
+    for (let row = 0; row < size; row += 1) {
+      const rowStart = row * size;
+      const cy = (row + 0.5) * bitmapScale;
+
+      for (let col = 0; col < size; col += 1) {
+        const d = values[rowStart + col];
+        if (d === 0) continue;
+
+        const radius = d * radiusUnit;
+        if (radius <= 0.5 && oddScale) {
+          const idx =
+            (row * bitmapScale + halfCell) * bitmapSize +
+            (col * bitmapScale + halfCell);
+          const c =
+            DIVISOR_CIRCLE_ALPHA * Math.min(1, Math.PI * radius * radius);
+          alphaBuffer[idx] += (1 - alphaBuffer[idx]) * c;
+          continue;
+        }
+
+        const cx = (col + 0.5) * bitmapScale;
+        splatCircle(cx, cy, radius, DIVISOR_CIRCLE_ALPHA, bitmapSize);
+      }
+    }
+
+    writeImageData(data, accentRgb, totalPixels);
   }
 
   function recolor(accentRgb, circleScale) {

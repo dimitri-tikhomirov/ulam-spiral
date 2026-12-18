@@ -1,6 +1,6 @@
 export const MIN_SIZE = 11;
 export const MAX_SIZE = 1001;
-export const DEFAULT_SIZE = 101;
+export const DEFAULT_SIZE = 317;
 
 export const MAX_FIT_CELL = 48;
 export const MAX_CELL = 96;
@@ -27,4 +27,4 @@ export const CIRCLE_MODES = ['primes', 'divisors'];
 export const THEMES = ['system', 'light', 'dark'];
 
 export const DIVISOR_RADIUS_UNIT = 1 / 32;
-export const DIVISOR_CIRCLE_ALPHA = 0.35;
+export const DIVISOR_CIRCLE_ALPHA = 0.75;

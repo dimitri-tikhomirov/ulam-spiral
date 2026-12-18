@@ -15,7 +15,7 @@ export const defaultSettings = {
   size: DEFAULT_SIZE,
   rotation: 'ccw',
   startDirection: 'right',
-  circleMode: 'primes',
+  circleMode: 'divisors',
   showNumbers: true,
   showGrid: true,
   theme: 'dark',

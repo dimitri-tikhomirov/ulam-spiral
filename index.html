@@ -51,6 +51,19 @@
 
   <div id="settings-body" class="settings-body">
     <div class="field">
+      <div class="segmented" role="radiogroup" aria-label="Mode">
+        <label class="segmented-option">
+          <input type="radio" name="circleMode" value="primes">
+          <span>Primes</span>
+        </label>
+        <label class="segmented-option">
+          <input type="radio" name="circleMode" value="divisors" checked>
+          <span>Divisors</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="field">
       <div class="field-header">
         <label class="field-label" for="size-slider">Side length</label>
       </div>
@@ -62,7 +75,7 @@
           min="11"
           max="1001"
           step="2"
-          value="101"
+          value="317"
         >
         <input
           class="input"
@@ -71,7 +84,7 @@
           min="11"
           max="1001"
           step="2"
-          value="101"
+          value="317"
           aria-label="Side length in cells"
           data-size-input
         >
@@ -111,20 +124,6 @@
         <label class="segmented-option">
           <input type="radio" name="startDirection" value="down">
           <span>Down</span>
-        </label>
-      </div>
-    </fieldset>
-
-    <fieldset class="field field-group">
-      <legend class="field-label">Circles</legend>
-      <div class="segmented" role="radiogroup">
-        <label class="segmented-option">
-          <input type="radio" name="circleMode" value="primes" checked>
-          <span>Primes</span>
-        </label>
-        <label class="segmented-option">
-          <input type="radio" name="circleMode" value="divisors">
-          <span>Divisors</span>
         </label>
       </div>
     </fieldset>

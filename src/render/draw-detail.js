@@ -120,8 +120,12 @@ export function drawDetail(
     }
   }
 
-  // Circles
+  // Circles (clipped to grid bounds)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(gridLeft, gridTop, gridSize, gridSize);
+  ctx.clip();
 
   if (circleMode === 'divisors') {
     const radiusUnit = DIVISOR_RADIUS_UNIT * scale * circleScale;
@@ -131,7 +135,6 @@ export function drawDetail(
     const drawRowStart = Math.max(-half, rowStart - pad);
     const drawRowEnd = Math.min(half, rowEnd + pad);
 
-    ctx.save();
     ctx.fillStyle = theme.accent;
     ctx.globalAlpha = DIVISOR_CIRCLE_ALPHA;
 
@@ -150,8 +153,6 @@ export function drawDetail(
         ctx.fill();
       }
     }
-
-    ctx.restore();
   } else {
     const radius = 0.5 * scale * circleScale;
     const pad = Math.max(0, Math.ceil(0.5 * circleScale - 0.5));
@@ -175,6 +176,8 @@ export function drawDetail(
     }
     ctx.fill();
   }
+
+  ctx.restore();
 
   // Numbers
   if (showNumbers) {
@@ -200,12 +203,12 @@ export function drawDetail(
       ctx.textBaseline = 'middle';
 
       let lastDigits = -1;
-      let lastPrime = -1;
+      let lastTone = -1;
       let lastAlpha = -1;
-
-      if (circleMode === 'divisors') {
-        ctx.fillStyle = theme.text;
-      }
+      const divisorCoverThreshold =
+        circleMode === 'divisors'
+          ? 0.35 / (DIVISOR_RADIUS_UNIT * circleScale)
+          : 0;
 
       for (let row = rowStart; row <= rowEnd; row += 1) {
         const cy = offsetY + row * scale;
@@ -228,12 +231,17 @@ export function drawDetail(
             lastAlpha = alpha;
           }
 
-          if (circleMode === 'primes') {
-            const prime = values[rowOffset + col];
-            if (prime !== lastPrime) {
-              ctx.fillStyle = prime === 1 ? theme.onAccent : theme.textMuted;
-              lastPrime = prime;
+          const cellValue = values[rowOffset + col];
+          if (circleMode === 'divisors') {
+            const tone = cellValue >= divisorCoverThreshold ? 1 : 0;
+            if (tone !== lastTone) {
+              ctx.fillStyle = tone === 1 ? theme.onAccent : theme.text;
+              lastTone = tone;
             }
+          } else if (cellValue !== lastTone) {
+            ctx.fillStyle =
+              cellValue === 1 ? theme.onAccent : theme.textMuted;
+            lastTone = cellValue;
           }
 
           const cx = offsetX + col * scale;

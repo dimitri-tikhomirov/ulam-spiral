@@ -20,6 +20,7 @@ export function drawOverview(ctx, dpr, viewState, theme, layout) {
   ctx.fillStyle = theme.surface;
   ctx.fillRect(left, top, drawWidth, drawHeight);
 
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(bitmap, left, top, drawWidth, drawHeight);
 }
