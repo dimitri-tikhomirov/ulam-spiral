@@ -17,6 +17,8 @@ export function initTooltip(root, canvas, view, store, onHoverCell) {
 
   let isDragging = false;
   let isOverCanvas = false;
+  let mode = 'none';
+  let tappedCell = null;
   let pointerX = 0;
   let pointerY = 0;
   let activeNumber = null;
@@ -31,6 +33,13 @@ export function initTooltip(root, canvas, view, store, onHoverCell) {
     onHoverCell(null);
   }
 
+  function clearTap() {
+    if (mode !== 'tap') return;
+    mode = 'none';
+    tappedCell = null;
+    hide();
+  }
+
   function positionNow() {
     posRafId = 0;
     if ('hidden' in root.dataset) return;
@@ -40,17 +49,37 @@ export function initTooltip(root, canvas, view, store, onHoverCell) {
     const maxX = window.innerWidth - EDGE_MARGIN;
     const maxY = window.innerHeight - EDGE_MARGIN;
 
-    let x = pointerX + OFFSET;
-    if (x + width > maxX) {
-      x = pointerX - OFFSET - width;
-    }
-    x = Math.max(EDGE_MARGIN, x);
+    let x;
+    let y;
 
-    let y = pointerY + OFFSET;
-    if (y + height > maxY) {
-      y = pointerY - OFFSET - height;
+    if (mode === 'tap' && tappedCell) {
+      const { offsetX, offsetY, scale } = view.getState();
+      const rect = canvas.getBoundingClientRect();
+      const cellCenterX = rect.left + offsetX + tappedCell.col * scale;
+      const cellTop = rect.top + offsetY + (tappedCell.row - 0.5) * scale;
+      const cellBottom = cellTop + scale;
+
+      x = cellCenterX - width / 2;
+      x = Math.max(EDGE_MARGIN, Math.min(maxX - width, x));
+
+      y = cellTop - OFFSET - height;
+      if (y < EDGE_MARGIN) {
+        y = cellBottom + OFFSET;
+      }
+      y = Math.max(EDGE_MARGIN, Math.min(maxY - height, y));
+    } else {
+      x = pointerX + OFFSET;
+      if (x + width > maxX) {
+        x = pointerX - OFFSET - width;
+      }
+      x = Math.max(EDGE_MARGIN, x);
+
+      y = pointerY + OFFSET;
+      if (y + height > maxY) {
+        y = pointerY - OFFSET - height;
+      }
+      y = Math.max(EDGE_MARGIN, y);
     }
-    y = Math.max(EDGE_MARGIN, y);
 
     root.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
   }
@@ -92,21 +121,7 @@ export function initTooltip(root, canvas, view, store, onHoverCell) {
     appendFactorization(factorizationEl, factors);
   }
 
-  function refresh() {
-    if (isDragging || !isOverCanvas) {
-      delete canvas.dataset.panCursor;
-      hide();
-      return;
-    }
-
-    const rect = canvas.getBoundingClientRect();
-    const cell = view.screenToCell(pointerX - rect.left, pointerY - rect.top);
-    if (!cell) {
-      canvas.dataset.panCursor = '';
-      hide();
-      return;
-    }
-
+  function showCell(cell) {
     delete canvas.dataset.panCursor;
     onHoverCell(cell);
 
@@ -122,26 +137,105 @@ export function initTooltip(root, canvas, view, store, onHoverCell) {
     requestPosition();
   }
 
-  window.addEventListener('pointermove', (event) => {
-    if (event.pointerType === 'touch') {
+  function refresh() {
+    if (isDragging) {
+      delete canvas.dataset.panCursor;
       hide();
       return;
     }
 
+    if (mode === 'tap') {
+      if (!tappedCell) {
+        mode = 'none';
+        hide();
+        return;
+      }
+
+      const half = (store.get().size - 1) / 2;
+      if (
+        tappedCell.col < -half ||
+        tappedCell.col > half ||
+        tappedCell.row < -half ||
+        tappedCell.row > half
+      ) {
+        clearTap();
+        return;
+      }
+
+      showCell(tappedCell);
+      return;
+    }
+
+    if (mode !== 'hover' || !isOverCanvas) {
+      delete canvas.dataset.panCursor;
+      hide();
+      return;
+    }
+
+    const rect = canvas.getBoundingClientRect();
+    const cell = view.screenToCell(pointerX - rect.left, pointerY - rect.top);
+    if (!cell) {
+      canvas.dataset.panCursor = '';
+      hide();
+      return;
+    }
+
+    showCell(cell);
+  }
+
+  function handleTap(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const cell = view.screenToCell(clientX - rect.left, clientY - rect.top);
+    if (!cell) {
+      clearTap();
+      return;
+    }
+
+    if (
+      mode === 'tap' &&
+      tappedCell &&
+      tappedCell.col === cell.col &&
+      tappedCell.row === cell.row
+    ) {
+      clearTap();
+      return;
+    }
+
+    mode = 'tap';
+    tappedCell = cell;
+    isOverCanvas = false;
+    refresh();
+  }
+
+  window.addEventListener('pointerdown', (event) => {
+    if (mode === 'tap' && event.target !== canvas) {
+      clearTap();
+    }
+  });
+
+  window.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse') return;
+
     pointerX = event.clientX;
     pointerY = event.clientY;
     isOverCanvas = event.target === canvas;
+    mode = isOverCanvas ? 'hover' : 'none';
+    tappedCell = null;
     refresh();
   });
 
   document.addEventListener('pointerleave', () => {
+    if (mode !== 'hover') return;
     isOverCanvas = false;
+    mode = 'none';
     delete canvas.dataset.panCursor;
     hide();
   });
 
   window.addEventListener('blur', () => {
     isOverCanvas = false;
+    mode = 'none';
+    tappedCell = null;
     delete canvas.dataset.panCursor;
     hide();
   });
@@ -149,6 +243,10 @@ export function initTooltip(root, canvas, view, store, onHoverCell) {
   function setDragging(dragging) {
     isDragging = dragging;
     if (dragging) {
+      if (mode === 'tap') {
+        mode = 'none';
+        tappedCell = null;
+      }
       hide();
     } else {
       refresh();
@@ -156,6 +254,7 @@ export function initTooltip(root, canvas, view, store, onHoverCell) {
   }
 
   return {
+    handleTap,
     refresh,
     setDragging,
   };

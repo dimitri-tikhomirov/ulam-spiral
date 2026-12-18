@@ -49,3 +49,24 @@
   margin: var(--space-3) 0 0;
   padding-top: var(--space-2);
 }
+
+/* Responsive
+----------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .info {
+    max-width: calc(100vw - 2 * var(--edge-offset) - 7rem);
+    min-width: 0;
+  }
+
+  .info-title {
+    margin-bottom: var(--space-2);
+  }
+
+  .info-stat {
+    gap: var(--space-3);
+  }
+
+  .info-hint {
+    margin-top: var(--space-2);
+  }
+}

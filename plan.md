@@ -37,6 +37,7 @@ Features we will implement later which might be useful to set up for in advance:
 - **Rotation**: Since there are only two options, do not make this a dropdown.
 - **Starting direction**: Right, top, left, down.
 - **Show numbers**: A checkbox. Auto-hide the numbers when they get too small even if they are checked.
+- **Show grid**: A checkbox to hide the grid lines completely.
 - **Theme**: Follows system by default, but can be switched to light or dark.
 - **Color**: Highlight color. A few predefined options: green (default), red, blue, yellow, purple, black (monochrome). Include a minimalist system color picker option.
 - **Save settings**: To file.

@@ -119,3 +119,18 @@
       0 4px 12px hsl(220 30% 4% / 0.45);
   }
 }
+
+/* Responsive and touch tokens
+----------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  :root {
+    --edge-offset: var(--space-2);
+    --panel-padding: var(--space-3);
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control-height: 2.5rem;
+  }
+}

@@ -63,6 +63,9 @@ initPanZoom(
   },
   (dragging) => {
     tooltip.setDragging(dragging);
+  },
+  (x, y) => {
+    tooltip.handleTap(x, y);
   }
 );
 

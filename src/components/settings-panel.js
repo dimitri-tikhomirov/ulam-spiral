@@ -13,6 +13,8 @@ export function initSettingsPanel(root, store, view, onResetView) {
   initSizeControl(root, store);
   initColorControl(root, store);
 
+  const toggleButton = root.querySelector('[data-settings-toggle]');
+  const bodyEl = root.querySelector('.settings-body');
   const rotationRadios = Array.from(
     root.querySelectorAll('input[name="rotation"]')
   );
@@ -136,6 +138,25 @@ export function initSettingsPanel(root, store, view, onResetView) {
     setError('');
     store.set(defaultSettings);
   });
+
+  function setCollapsed(collapsed) {
+    if (collapsed) {
+      root.dataset.collapsed = '';
+      bodyEl.hidden = true;
+      toggleButton.setAttribute('aria-expanded', 'false');
+      return;
+    }
+
+    delete root.dataset.collapsed;
+    bodyEl.hidden = false;
+    toggleButton.setAttribute('aria-expanded', 'true');
+  }
+
+  toggleButton.addEventListener('click', () => {
+    setCollapsed(!('collapsed' in root.dataset));
+  });
+
+  setCollapsed(window.matchMedia('(max-width: 640px)').matches);
 
   syncUI(store.get());
   syncViewActions();

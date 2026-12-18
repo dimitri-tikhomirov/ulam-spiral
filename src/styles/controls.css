@@ -330,3 +330,73 @@
     border-color: var(--color-border-strong);
   }
 }
+
+/* Touch targets
+----------------------------------------------------------------------------- */
+@media (pointer: coarse) {
+  .slider {
+    height: 6px;
+  }
+
+  .slider::-webkit-slider-thumb {
+    height: 20px;
+    width: 20px;
+  }
+
+  .slider::-moz-range-track,
+  .slider::-moz-range-progress {
+    height: 6px;
+  }
+
+  .slider::-moz-range-thumb {
+    height: 20px;
+    width: 20px;
+  }
+
+  .input {
+    font-size: 1rem;
+  }
+
+  .segmented-option::after {
+    content: '';
+    inset: -4px 0;
+    position: absolute;
+  }
+
+  .checkbox-field {
+    position: relative;
+  }
+
+  .checkbox-field::after {
+    content: '';
+    inset: -7px 0;
+    position: absolute;
+  }
+
+  .swatches {
+    flex-wrap: wrap;
+    gap: 0.875rem;
+  }
+
+  .swatch::before {
+    content: '';
+    inset: -7px;
+    position: absolute;
+  }
+
+  .swatch input {
+    height: calc(100% + 14px);
+    inset: -7px;
+    width: calc(100% + 14px);
+  }
+
+  .button {
+    position: relative;
+  }
+
+  .button::after {
+    content: '';
+    inset: -3px;
+    position: absolute;
+  }
+}

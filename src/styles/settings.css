@@ -3,10 +3,73 @@
 .settings {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
   max-height: calc(100vh - 2 * var(--edge-offset));
+  max-height: calc(100dvh - 2 * var(--edge-offset));
+  overflow: hidden;
+}
+
+.settings[data-collapsed] {
+  width: auto;
+}
+
+.settings-header {
+  border-bottom: 1px solid var(--color-border);
+  flex: 0 0 auto;
+}
+
+.settings[data-collapsed] .settings-header {
+  border-bottom: 0;
+}
+
+.settings-toggle {
+  align-items: center;
+  background-color: transparent;
+  border: 0;
+  border-radius: calc(var(--radius-lg) - 1px);
+  color: var(--color-text);
+  cursor: pointer;
+  display: flex;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  gap: var(--space-2);
+  height: 2.375rem;
+  justify-content: space-between;
+  padding: 0 var(--panel-padding);
+  position: relative;
+  width: 100%;
+}
+
+.settings-toggle-icon {
+  border-bottom: 1.5px solid var(--color-text-muted);
+  border-right: 1.5px solid var(--color-text-muted);
+  flex: 0 0 auto;
+  height: 7px;
+  margin-top: 2px;
+  transform: rotate(-135deg);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+  width: 7px;
+}
+
+.settings[data-collapsed] .settings-toggle-icon {
+  margin-top: -3px;
+  transform: rotate(45deg);
+}
+
+.settings-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--panel-padding);
+}
+
+.settings[data-collapsed] .settings-body {
+  display: none;
 }
 
 .field {
@@ -63,4 +126,37 @@
 
 .settings-error {
   color: var(--color-highlight-red);
+}
+
+/* Hover states
+----------------------------------------------------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  .settings-toggle:hover .settings-toggle-icon {
+    border-color: var(--color-text);
+  }
+}
+
+/* Touch and responsive
+----------------------------------------------------------------------------- */
+@media (pointer: coarse) {
+  .settings-toggle {
+    height: var(--control-height);
+  }
+
+  .settings-toggle::after {
+    content: '';
+    inset: -4px;
+    position: absolute;
+  }
+}
+
+@media (max-width: 640px) {
+  .settings:not([data-collapsed]) {
+    width: calc(100vw - 2 * var(--edge-offset));
+    z-index: 15;
+  }
+
+  .settings-body {
+    gap: var(--space-3);
+  }
 }
