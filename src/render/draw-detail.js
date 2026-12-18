@@ -129,7 +129,9 @@ export function drawDetail(
 
   if (circleMode === 'divisors') {
     const radiusUnit = DIVISOR_RADIUS_UNIT * scale * circleScale;
-    const pad = Math.ceil(maxValue * DIVISOR_RADIUS_UNIT * circleScale);
+    const pad = Math.ceil(
+      Math.sqrt(maxValue) * DIVISOR_RADIUS_UNIT * circleScale
+    );
     const drawColStart = Math.max(-half, colStart - pad);
     const drawColEnd = Math.min(half, colEnd + pad);
     const drawRowStart = Math.max(-half, rowStart - pad);
@@ -147,7 +149,7 @@ export function drawDetail(
         if (d === 0) continue;
 
         const cx = offsetX + col * scale;
-        const radius = d * radiusUnit;
+        const radius = Math.sqrt(d) * radiusUnit;
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.fill();
@@ -207,7 +209,7 @@ export function drawDetail(
       let lastAlpha = -1;
       const divisorCoverThreshold =
         circleMode === 'divisors'
-          ? 0.35 / (DIVISOR_RADIUS_UNIT * circleScale)
+          ? (0.35 / (DIVISOR_RADIUS_UNIT * circleScale)) ** 2
           : 0;
 
       for (let row = rowStart; row <= rowEnd; row += 1) {
