@@ -157,7 +157,7 @@ export function createLayout() {
         const d = values[rowStart + col];
         if (d === 0) continue;
 
-        const radius = Math.sqrt(d) * radiusUnit;
+        const radius = d * radiusUnit;
         if (radius <= 0.5 && oddScale) {
           const idx =
             (row * bitmapScale + halfCell) * bitmapSize +
