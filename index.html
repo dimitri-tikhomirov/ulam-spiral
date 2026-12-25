@@ -194,47 +194,49 @@
       </div>
     </fieldset>
 
-    <div class="field">
-      <div class="field-header">
-        <label class="field-label" for="opacity-slider">Opacity</label>
+    <div class="field-stack">
+      <div class="field">
+        <div class="field-header">
+          <label class="field-label" for="opacity-slider">Opacity</label>
+          <output
+            class="field-value"
+            for="opacity-slider"
+            data-opacity-value
+          >0.55</output>
+        </div>
+        <div class="field-row">
+          <input
+            id="opacity-slider"
+            class="slider"
+            type="range"
+            min="0.05"
+            max="1"
+            step="0.01"
+            value="0.55"
+          >
+        </div>
       </div>
-      <div class="field-row">
-        <input
-          id="opacity-slider"
-          class="slider"
-          type="range"
-          min="0.05"
-          max="1"
-          step="0.01"
-          value="0.55"
-        >
-        <output
-          class="input input-readonly"
-          for="opacity-slider"
-          data-opacity-value
-        >0.55</output>
-      </div>
-    </div>
 
-    <div class="field">
-      <div class="field-header">
-        <label class="field-label" for="circle-size-slider">Circle size</label>
-      </div>
-      <div class="field-row">
-        <input
-          id="circle-size-slider"
-          class="slider"
-          type="range"
-          min="0.005"
-          max="0.1"
-          step="0.001"
-          value="0.025"
-        >
-        <output
-          class="input input-readonly"
-          for="circle-size-slider"
-          data-circle-size-value
-        >0.025</output>
+      <div class="field">
+        <div class="field-header">
+          <label class="field-label" for="circle-size-slider">Circle size</label>
+          <output
+            class="field-value"
+            for="circle-size-slider"
+            data-circle-size-value
+          >0.025</output>
+        </div>
+        <div class="field-row">
+          <input
+            id="circle-size-slider"
+            class="slider"
+            type="range"
+            min="0.005"
+            max="0.1"
+            step="0.001"
+            value="0.025"
+          >
+        </div>
       </div>
     </div>
 

@@ -12,7 +12,7 @@
   cursor: pointer;
   flex: 1 1 auto;
   height: 4px;
-  margin: 0;
+  margin: 5px 0;
   min-width: 0;
 }
 
@@ -66,13 +66,6 @@
   text-align: right;
   transition: border-color var(--duration-fast) var(--ease-out);
   width: 4.5rem;
-}
-
-.input-readonly {
-  align-items: center;
-  display: inline-flex;
-  justify-content: flex-end;
-  user-select: none;
 }
 
 .input::-webkit-inner-spin-button,
@@ -325,7 +318,7 @@
     background-color: var(--color-accent-hover);
   }
 
-  .input:not(.input-readonly):hover {
+  .input:hover {
     border-color: var(--color-border-strong);
   }
 
@@ -347,6 +340,7 @@
 @media (pointer: coarse) {
   .slider {
     height: 6px;
+    margin: 7px 0;
   }
 
   .slider::-webkit-slider-thumb {
