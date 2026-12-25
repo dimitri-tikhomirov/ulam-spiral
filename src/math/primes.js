@@ -87,7 +87,6 @@ export function getStats(size) {
   return {
     total,
     primes,
-    density: (primes / total) * 100,
     largestPrime,
   };
 }

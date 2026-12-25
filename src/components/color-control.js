@@ -1,29 +1,41 @@
-import { defaultSettings } from '../state/settings.js';
+import { areDefaultSettings } from '../state/settings.js';
+
+const DEFAULT_CUSTOM_COLOR = '#d9772b';
+
+function isHexColor(value) {
+  return typeof value === 'string' && value.startsWith('#');
+}
 
 export function initColorControl(root, store) {
   const radios = Array.from(root.querySelectorAll('input[name="color"]'));
   const customSwatch = root.querySelector('[data-swatch-custom]');
   const picker = customSwatch.querySelector('.swatch-picker');
 
-  let hasChosenCustom = store.get().color === 'custom';
+  const initialColor = store.get().color;
+  let lastCustomColor = isHexColor(initialColor)
+    ? initialColor
+    : DEFAULT_CUSTOM_COLOR;
+  let hasChosenCustom = isHexColor(initialColor);
 
   function syncUI(state) {
     for (const radio of radios) {
       radio.checked = radio.value === state.color;
     }
 
-    picker.value = state.customColor;
-    customSwatch.style.setProperty('--swatch-color', state.customColor);
-
-    if (state.color === 'custom') {
+    if (isHexColor(state.color)) {
+      lastCustomColor = state.color;
       hasChosenCustom = true;
       customSwatch.dataset.checked = '';
     } else {
       delete customSwatch.dataset.checked;
-      if (state.customColor === defaultSettings.customColor) {
+      if (areDefaultSettings(state)) {
+        lastCustomColor = DEFAULT_CUSTOM_COLOR;
         hasChosenCustom = false;
       }
     }
+
+    picker.value = lastCustomColor;
+    customSwatch.style.setProperty('--swatch-color', lastCustomColor);
 
     if (hasChosenCustom) {
       customSwatch.dataset.chosen = '';
@@ -41,10 +53,8 @@ export function initColorControl(root, store) {
 
   function handleCustomPick() {
     hasChosenCustom = true;
-    store.set({
-      color: 'custom',
-      customColor: picker.value.toLowerCase(),
-    });
+    lastCustomColor = picker.value.toLowerCase();
+    store.set({ color: lastCustomColor });
   }
 
   picker.addEventListener('input', handleCustomPick);
@@ -53,10 +63,7 @@ export function initColorControl(root, store) {
   syncUI(store.get());
 
   store.subscribe((state, prevState) => {
-    if (
-      state.color !== prevState.color ||
-      state.customColor !== prevState.customColor
-    ) {
+    if (state.color !== prevState.color || areDefaultSettings(state)) {
       syncUI(state);
     }
   });

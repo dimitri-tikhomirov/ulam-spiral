@@ -1,4 +1,4 @@
-import { DIVISOR_CIRCLE_ALPHA, DIVISOR_RADIUS_UNIT } from '../config.js';
+import { CIRCLE_SCALE } from '../config.js';
 import { countDivisors, isPrime } from '../math/primes.js';
 import { numberAt } from '../math/spiral.js';
 
@@ -100,7 +100,7 @@ export function createLayout() {
     }
   }
 
-  function recolorPrimes(data, accentRgb, circleScale) {
+  function recolorPrimes(data, accentRgb) {
     const bitmapSize = size * bitmapScale;
     const totalPixels = bitmapSize * bitmapSize;
     if (alphaBuffer.length !== totalPixels) {
@@ -109,7 +109,7 @@ export function createLayout() {
       alphaBuffer.fill(0);
     }
 
-    const radius = 0.5 * bitmapScale * circleScale;
+    const radius = 0.5 * bitmapScale * CIRCLE_SCALE;
     const singlePixel = radius <= 0.5 && bitmapScale % 2 === 1;
     const halfCell = (bitmapScale - 1) >> 1;
 
@@ -136,7 +136,7 @@ export function createLayout() {
     writeImageData(data, accentRgb, totalPixels);
   }
 
-  function recolorDivisors(data, accentRgb, circleScale) {
+  function recolorDivisors(data, accentRgb, opacity, circleSize) {
     const bitmapSize = size * bitmapScale;
     const totalPixels = bitmapSize * bitmapSize;
     if (alphaBuffer.length !== totalPixels) {
@@ -145,7 +145,7 @@ export function createLayout() {
       alphaBuffer.fill(0);
     }
 
-    const radiusUnit = DIVISOR_RADIUS_UNIT * bitmapScale * circleScale;
+    const radiusUnit = circleSize * bitmapScale * CIRCLE_SCALE;
     const oddScale = bitmapScale % 2 === 1;
     const halfCell = (bitmapScale - 1) >> 1;
 
@@ -162,27 +162,26 @@ export function createLayout() {
           const idx =
             (row * bitmapScale + halfCell) * bitmapSize +
             (col * bitmapScale + halfCell);
-          const c =
-            DIVISOR_CIRCLE_ALPHA * Math.min(1, Math.PI * radius * radius);
+          const c = opacity * Math.min(1, Math.PI * radius * radius);
           alphaBuffer[idx] += (1 - alphaBuffer[idx]) * c;
           continue;
         }
 
         const cx = (col + 0.5) * bitmapScale;
-        splatCircle(cx, cy, radius, DIVISOR_CIRCLE_ALPHA, bitmapSize);
+        splatCircle(cx, cy, radius, opacity, bitmapSize);
       }
     }
 
     writeImageData(data, accentRgb, totalPixels);
   }
 
-  function recolor(accentRgb, circleScale) {
+  function recolor(accentRgb, opacity, circleSize) {
     if (!imageData) return;
 
     if (circleMode === 'divisors') {
-      recolorDivisors(imageData.data, accentRgb, circleScale);
+      recolorDivisors(imageData.data, accentRgb, opacity, circleSize);
     } else {
-      recolorPrimes(imageData.data, accentRgb, circleScale);
+      recolorPrimes(imageData.data, accentRgb);
     }
 
     bitmapCtx.putImageData(imageData, 0, 0);

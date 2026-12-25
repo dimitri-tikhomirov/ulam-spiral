@@ -26,5 +26,14 @@ export const START_DIRECTIONS = ['right', 'top', 'left', 'down'];
 export const CIRCLE_MODES = ['primes', 'divisors'];
 export const THEMES = ['system', 'light', 'dark'];
 
+export const CIRCLE_SCALE = 1;
 export const DIVISOR_RADIUS_UNIT = 1 / 40;
 export const DIVISOR_CIRCLE_ALPHA = 0.55;
+
+export const MIN_OPACITY = 0.05;
+export const MAX_OPACITY = 1;
+export const OPACITY_STEP = 0.01;
+
+export const MIN_CIRCLE_SIZE = 0.005;
+export const MAX_CIRCLE_SIZE = 0.1;
+export const CIRCLE_SIZE_STEP = 0.001;

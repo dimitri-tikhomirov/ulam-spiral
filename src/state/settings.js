@@ -2,7 +2,13 @@ import {
   CIRCLE_MODES,
   COLOR_PRESETS,
   DEFAULT_SIZE,
+  DIVISOR_CIRCLE_ALPHA,
+  DIVISOR_RADIUS_UNIT,
+  MAX_CIRCLE_SIZE,
+  MAX_OPACITY,
   MAX_SIZE,
+  MIN_CIRCLE_SIZE,
+  MIN_OPACITY,
   MIN_SIZE,
   ROTATIONS,
   START_DIRECTIONS,
@@ -20,8 +26,8 @@ export const defaultSettings = {
   showGrid: true,
   theme: 'dark',
   color: 'green',
-  customColor: '#d9772b',
-  circleScale: 1,
+  opacity: DIVISOR_CIRCLE_ALPHA,
+  circleSize: DIVISOR_RADIUS_UNIT,
 };
 
 export function normalizeSize(value) {
@@ -31,6 +37,22 @@ export function normalizeSize(value) {
   const clamped = Math.min(MAX_SIZE, Math.max(MIN_SIZE, Math.round(num)));
   const odd = 2 * Math.round((clamped - 1) / 2) + 1;
   return Math.min(MAX_SIZE, Math.max(MIN_SIZE, odd));
+}
+
+export function normalizeOpacity(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return DIVISOR_CIRCLE_ALPHA;
+
+  const clamped = Math.min(MAX_OPACITY, Math.max(MIN_OPACITY, num));
+  return Math.round(clamped * 100) / 100;
+}
+
+export function normalizeCircleSize(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return DIVISOR_RADIUS_UNIT;
+
+  const clamped = Math.min(MAX_CIRCLE_SIZE, Math.max(MIN_CIRCLE_SIZE, num));
+  return Math.round(clamped * 1000) / 1000;
 }
 
 export function normalizeSettings(input) {
@@ -67,23 +89,24 @@ export function normalizeSettings(input) {
     ? input.theme
     : defaultSettings.theme;
 
-  const rawColor = input.color === 'teal' ? 'green' : input.color;
-  const color =
-    COLOR_PRESETS.includes(rawColor) || rawColor === 'custom'
-      ? rawColor
-      : defaultSettings.color;
+  let color = defaultSettings.color;
+  if (typeof input.color === 'string') {
+    if (COLOR_PRESETS.includes(input.color)) {
+      color = input.color;
+    } else if (HEX_COLOR_RE.test(input.color)) {
+      color = input.color.toLowerCase();
+    }
+  }
 
-  const customColor =
-    typeof input.customColor === 'string' && HEX_COLOR_RE.test(input.customColor)
-      ? input.customColor.toLowerCase()
-      : defaultSettings.customColor;
+  const opacity =
+    input.opacity === undefined
+      ? defaultSettings.opacity
+      : normalizeOpacity(input.opacity);
 
-  const circleScale =
-    typeof input.circleScale === 'number' &&
-    Number.isFinite(input.circleScale) &&
-    input.circleScale > 0
-      ? input.circleScale
-      : defaultSettings.circleScale;
+  const circleSize =
+    input.circleSize === undefined
+      ? defaultSettings.circleSize
+      : normalizeCircleSize(input.circleSize);
 
   return {
     size,
@@ -94,8 +117,8 @@ export function normalizeSettings(input) {
     showGrid,
     theme,
     color,
-    customColor,
-    circleScale,
+    opacity,
+    circleSize,
   };
 }
 

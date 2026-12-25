@@ -4,10 +4,6 @@ export function formatNumber(value) {
   return numberFormatter.format(value);
 }
 
-export function formatPercent(value) {
-  return `${value.toFixed(2)}%`;
-}
-
 export function appendFactorization(container, factors) {
   container.textContent = '';
 

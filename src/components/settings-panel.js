@@ -5,6 +5,7 @@ import {
   serializeSettings,
 } from '../state/settings.js';
 import { initColorControl } from './color-control.js';
+import { initDivisorControls } from './divisor-controls.js';
 import { initSizeControl } from './size-control.js';
 
 const SETTINGS_FILENAME = 'ulam-spiral-settings.json';
@@ -12,6 +13,7 @@ const SETTINGS_FILENAME = 'ulam-spiral-settings.json';
 export function initSettingsPanel(root, store, view, onResetView) {
   initSizeControl(root, store);
   initColorControl(root, store);
+  initDivisorControls(root, store);
 
   const toggleButton = root.querySelector('[data-settings-toggle]');
   const bodyEl = root.querySelector('.settings-body');

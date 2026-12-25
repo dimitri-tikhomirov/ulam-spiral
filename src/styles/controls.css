@@ -48,6 +48,10 @@
   width: 14px;
 }
 
+.slider:disabled {
+  cursor: default;
+}
+
 /* Number input
 ----------------------------------------------------------------------------- */
 .input {
@@ -62,6 +66,13 @@
   text-align: right;
   transition: border-color var(--duration-fast) var(--ease-out);
   width: 4.5rem;
+}
+
+.input-readonly {
+  align-items: center;
+  display: inline-flex;
+  justify-content: flex-end;
+  user-select: none;
 }
 
 .input::-webkit-inner-spin-button,
@@ -306,15 +317,15 @@
 /* Hover states
 ----------------------------------------------------------------------------- */
 @media (hover: hover) and (pointer: fine) {
-  .slider:hover::-webkit-slider-thumb {
+  .slider:not(:disabled):hover::-webkit-slider-thumb {
     background-color: var(--color-accent-hover);
   }
 
-  .slider:hover::-moz-range-thumb {
+  .slider:not(:disabled):hover::-moz-range-thumb {
     background-color: var(--color-accent-hover);
   }
 
-  .input:hover {
+  .input:not(.input-readonly):hover {
     border-color: var(--color-border-strong);
   }
 

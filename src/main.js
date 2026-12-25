@@ -23,7 +23,7 @@ const tooltipRoot = document.querySelector('.tooltip');
 
 const initialState = store.get();
 syncThemeToken(initialState.theme);
-syncAccentTokens(initialState.color, initialState.customColor);
+syncAccentTokens(initialState.color);
 let canvasTheme = readCanvasTheme();
 
 const view = createView(initialState.size);
@@ -34,7 +34,11 @@ layout.buildMask(
   initialState.startDirection,
   initialState.circleMode
 );
-layout.recolor(canvasTheme.accentRgb, initialState.circleScale);
+layout.recolor(
+  canvasTheme.accentRgb,
+  initialState.opacity,
+  initialState.circleSize
+);
 
 const renderer = createRenderer(
   canvas,
@@ -72,9 +76,9 @@ initPanZoom(
 
 function refreshTheme(state) {
   syncThemeToken(state.theme);
-  syncAccentTokens(state.color, state.customColor);
+  syncAccentTokens(state.color);
   canvasTheme = readCanvasTheme();
-  layout.recolor(canvasTheme.accentRgb, state.circleScale);
+  layout.recolor(canvasTheme.accentRgb, state.opacity, state.circleSize);
   renderer.requestRender();
 }
 
@@ -91,13 +95,14 @@ store.subscribe((state, prevState) => {
     state.startDirection !== prevState.startDirection;
   const circleModeChanged = state.circleMode !== prevState.circleMode;
   const themeChanged = state.theme !== prevState.theme;
-  const colorChanged =
-    state.color !== prevState.color ||
-    state.customColor !== prevState.customColor;
+  const colorChanged = state.color !== prevState.color;
+  const divisorStyleChanged =
+    state.opacity !== prevState.opacity ||
+    state.circleSize !== prevState.circleSize;
 
   if (themeChanged || colorChanged) {
     syncThemeToken(state.theme);
-    syncAccentTokens(state.color, state.customColor);
+    syncAccentTokens(state.color);
     canvasTheme = readCanvasTheme();
   }
 
@@ -113,13 +118,13 @@ store.subscribe((state, prevState) => {
       state.startDirection,
       state.circleMode
     );
-    layout.recolor(canvasTheme.accentRgb, state.circleScale);
+    layout.recolor(canvasTheme.accentRgb, state.opacity, state.circleSize);
   } else if (
     themeChanged ||
     colorChanged ||
-    state.circleScale !== prevState.circleScale
+    (divisorStyleChanged && state.circleMode === 'divisors')
   ) {
-    layout.recolor(canvasTheme.accentRgb, state.circleScale);
+    layout.recolor(canvasTheme.accentRgb, state.opacity, state.circleSize);
   }
 
   if (sizeChanged) {

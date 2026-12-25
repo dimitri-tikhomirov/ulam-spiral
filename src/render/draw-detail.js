@@ -1,4 +1,4 @@
-import { DIVISOR_CIRCLE_ALPHA, DIVISOR_RADIUS_UNIT } from '../config.js';
+import { CIRCLE_SCALE } from '../config.js';
 import { numberAt } from '../math/spiral.js';
 
 let cachedFontFamily = '';
@@ -43,7 +43,8 @@ export function drawDetail(
     circleMode,
     showNumbers,
     showGrid,
-    circleScale,
+    opacity,
+    circleSize,
   } = settings;
   const values = layout.getValues();
   const maxValue = layout.getMaxValue();
@@ -128,15 +129,15 @@ export function drawDetail(
   ctx.clip();
 
   if (circleMode === 'divisors') {
-    const radiusUnit = DIVISOR_RADIUS_UNIT * scale * circleScale;
-    const pad = Math.ceil(maxValue * DIVISOR_RADIUS_UNIT * circleScale);
+    const radiusUnit = circleSize * scale * CIRCLE_SCALE;
+    const pad = Math.ceil(maxValue * circleSize * CIRCLE_SCALE);
     const drawColStart = Math.max(-half, colStart - pad);
     const drawColEnd = Math.min(half, colEnd + pad);
     const drawRowStart = Math.max(-half, rowStart - pad);
     const drawRowEnd = Math.min(half, rowEnd + pad);
 
     ctx.fillStyle = theme.accent;
-    ctx.globalAlpha = DIVISOR_CIRCLE_ALPHA;
+    ctx.globalAlpha = opacity;
 
     for (let row = drawRowStart; row <= drawRowEnd; row += 1) {
       const cy = offsetY + row * scale;
@@ -154,8 +155,8 @@ export function drawDetail(
       }
     }
   } else {
-    const radius = 0.5 * scale * circleScale;
-    const pad = Math.max(0, Math.ceil(0.5 * circleScale - 0.5));
+    const radius = 0.5 * scale * CIRCLE_SCALE;
+    const pad = Math.max(0, Math.ceil(0.5 * CIRCLE_SCALE - 0.5));
     const drawColStart = Math.max(-half, colStart - pad);
     const drawColEnd = Math.min(half, colEnd + pad);
     const drawRowStart = Math.max(-half, rowStart - pad);
@@ -206,9 +207,9 @@ export function drawDetail(
       let lastTone = -1;
       let lastAlpha = -1;
       const divisorCoverThreshold =
-        circleMode === 'divisors'
-          ? 0.35 / (DIVISOR_RADIUS_UNIT * circleScale)
-          : 0;
+        circleMode === 'divisors' && opacity >= 0.4
+          ? 0.35 / (circleSize * CIRCLE_SCALE)
+          : Infinity;
 
       for (let row = rowStart; row <= rowEnd; row += 1) {
         const cy = offsetY + row * scale;

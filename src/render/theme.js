@@ -44,10 +44,11 @@ export function subscribeSystemTheme(listener) {
   };
 }
 
-export function syncAccentTokens(color, customColor) {
+export function syncAccentTokens(color) {
   const rootStyle = document.documentElement.style;
-  const accentValue =
-    color === 'custom' ? customColor : `var(--color-highlight-${color})`;
+  const accentValue = color.startsWith('#')
+    ? color
+    : `var(--color-highlight-${color})`;
   rootStyle.setProperty('--color-accent', accentValue);
 
   const computed = getComputedStyle(document.documentElement);
