@@ -54,7 +54,7 @@
 ----------------------------------------------------------------------------- */
 @media (max-width: 640px) {
   .info {
-    max-width: calc(100vw - 2 * var(--edge-offset) - 7rem);
+    max-width: calc(100vw - 2 * var(--edge-offset) - 8rem);
     min-width: 0;
   }
 

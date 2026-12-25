@@ -250,14 +250,7 @@
         data-action="load-settings"
       >Load settings</button>
       <button
-        class="button"
-        type="button"
-        title="Reset view (0)"
-        data-action="reset-view"
-        disabled
-      >Reset view</button>
-      <button
-        class="button"
+        class="button settings-reset"
         type="button"
         data-action="reset-settings"
         disabled
@@ -270,6 +263,16 @@
       data-settings-file
     >
     <p class="field-hint settings-error" role="status" hidden data-settings-error></p>
+  </div>
+
+  <div class="settings-footer">
+    <button
+      class="button settings-reset-view"
+      type="button"
+      title="Reset view (0)"
+      data-action="reset-view"
+      disabled
+    >Reset view</button>
   </div>
 </aside>
 
