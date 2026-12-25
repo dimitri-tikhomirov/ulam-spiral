@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en-US" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ulam spiral</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <script type="module" crossorigin src="./assets/index-BFl-_4Su.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-dHQhyK6d.css">
+</head>
+
+<body>
+<canvas class="spiral" aria-label="Ulam spiral"></canvas>
+
+<section class="panel info" aria-label="Spiral statistics">
+  <h1 class="info-title">Ulam spiral</h1>
+  <dl class="info-stats">
+    <div class="info-stat">
+      <dt class="info-stat-label">Numbers</dt>
+      <dd class="info-stat-value" data-stat="total">—</dd>
+    </div>
+    <div class="info-stat">
+      <dt class="info-stat-label">Primes</dt>
+      <dd class="info-stat-value" data-stat="primes">—</dd>
+    </div>
+    <div class="info-stat">
+      <dt class="info-stat-label">Prime density</dt>
+      <dd class="info-stat-value" data-stat="density">—</dd>
+    </div>
+    <div class="info-stat">
+      <dt class="info-stat-label">Largest prime</dt>
+      <dd class="info-stat-value" data-stat="largest">—</dd>
+    </div>
+  </dl>
+  <p class="info-hint">Pan, zoom, tap or hover for details</p>
+</section>
+
+<aside class="panel settings" aria-label="Settings">
+  <div class="settings-header">
+    <button
+      class="settings-toggle"
+      type="button"
+      aria-expanded="true"
+      aria-controls="settings-body"
+      data-settings-toggle
+    >
+      <span>Settings</span>
+      <span class="settings-toggle-icon" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <div id="settings-body" class="settings-body">
+    <div class="field">
+      <div class="segmented" role="radiogroup" aria-label="Mode">
+        <label class="segmented-option">
+          <input type="radio" name="circleMode" value="primes">
+          <span>Primes</span>
+        </label>
+        <label class="segmented-option">
+          <input type="radio" name="circleMode" value="divisors" checked>
+          <span>Divisors</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-header">
+        <label class="field-label" for="size-slider">Side length</label>
+      </div>
+      <div class="field-row">
+        <input
+          id="size-slider"
+          class="slider"
+          type="range"
+          min="11"
+          max="1001"
+          step="2"
+          value="317"
+        >
+        <input
+          class="input"
+          type="number"
+          inputmode="numeric"
+          min="11"
+          max="1001"
+          step="2"
+          value="317"
+          aria-label="Side length in cells"
+          data-size-input
+        >
+      </div>
+      <p class="field-hint">Cells per side, odd, 11–1001</p>
+    </div>
+
+    <fieldset class="field field-group">
+      <legend class="field-label">Rotation</legend>
+      <div class="segmented" role="radiogroup">
+        <label class="segmented-option">
+          <input type="radio" name="rotation" value="ccw" checked>
+          <span>Counterclockwise</span>
+        </label>
+        <label class="segmented-option">
+          <input type="radio" name="rotation" value="cw">
+          <span>Clockwise</span>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="field field-group">
+      <legend class="field-label">Starting direction</legend>
+      <div class="segmented segmented-four" role="radiogroup">
+        <label class="segmented-option">
+          <input type="radio" name="startDirection" value="right" checked>
+          <span>Right</span>
+        </label>
+        <label class="segmented-option">
+          <input type="radio" name="startDirection" value="top">
+          <span>Top</span>
+        </label>
+        <label class="segmented-option">
+          <input type="radio" name="startDirection" value="left">
+          <span>Left</span>
+        </label>
+        <label class="segmented-option">
+          <input type="radio" name="startDirection" value="down">
+          <span>Down</span>
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <label class="checkbox-field">
+        <input class="checkbox" type="checkbox" name="showNumbers" checked>
+        <span class="checkbox-text">
+          <span class="field-label">Show numbers</span>
+          <span class="field-hint">Shown when cells are large enough</span>
+        </span>
+      </label>
+    </div>
+
+    <div class="field">
+      <label class="checkbox-field">
+        <input class="checkbox" type="checkbox" name="showGrid" checked>
+        <span class="checkbox-text">
+          <span class="field-label">Show grid</span>
+        </span>
+      </label>
+    </div>
+
+    <fieldset class="field field-group">
+      <legend class="field-label">Theme</legend>
+      <div class="segmented segmented-three" role="radiogroup">
+        <label class="segmented-option">
+          <input type="radio" name="theme" value="system">
+          <span>System</span>
+        </label>
+        <label class="segmented-option">
+          <input type="radio" name="theme" value="light">
+          <span>Light</span>
+        </label>
+        <label class="segmented-option">
+          <input type="radio" name="theme" value="dark" checked>
+          <span>Dark</span>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="field field-group">
+      <legend class="field-label">Color</legend>
+      <div class="swatches">
+        <label class="swatch swatch-green" title="Green">
+          <input type="radio" name="color" value="green" aria-label="Green" checked>
+        </label>
+        <label class="swatch swatch-red" title="Red">
+          <input type="radio" name="color" value="red" aria-label="Red">
+        </label>
+        <label class="swatch swatch-blue" title="Blue">
+          <input type="radio" name="color" value="blue" aria-label="Blue">
+        </label>
+        <label class="swatch swatch-gold" title="Gold">
+          <input type="radio" name="color" value="gold" aria-label="Gold">
+        </label>
+        <label class="swatch swatch-purple" title="Purple">
+          <input type="radio" name="color" value="purple" aria-label="Purple">
+        </label>
+        <label class="swatch swatch-mono" title="Monochrome">
+          <input type="radio" name="color" value="mono" aria-label="Monochrome">
+        </label>
+        <div class="swatch swatch-custom" title="Custom color" data-swatch-custom>
+          <input
+            class="swatch-picker"
+            type="color"
+            value="#d9772b"
+            aria-label="Custom color"
+          >
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="settings-actions">
+      <button
+        class="button"
+        type="button"
+        data-action="save-settings"
+      >Save settings</button>
+      <button
+        class="button"
+        type="button"
+        data-action="load-settings"
+      >Load settings</button>
+      <button
+        class="button"
+        type="button"
+        title="Reset view (0)"
+        data-action="reset-view"
+        disabled
+      >Reset view</button>
+      <button
+        class="button"
+        type="button"
+        data-action="reset-settings"
+        disabled
+      >Reset settings</button>
+    </div>
+    <input
+      type="file"
+      accept=".json,application/json"
+      hidden
+      data-settings-file
+    >
+    <p class="field-hint settings-error" role="status" hidden data-settings-error></p>
+  </div>
+</aside>
+
+<div class="panel tooltip" data-hidden aria-hidden="true">
+  <div class="tooltip-number" data-tooltip="number"></div>
+  <div class="tooltip-status">
+    <span class="tooltip-dot" data-tooltip="dot"></span>
+    <span data-tooltip="status"></span>
+  </div>
+  <dl class="tooltip-details">
+    <div class="tooltip-row">
+      <dt class="tooltip-label">Divisors</dt>
+      <dd class="tooltip-value" data-tooltip="divisors"></dd>
+    </div>
+    <div class="tooltip-row" data-tooltip="factorization-row">
+      <dt class="tooltip-label">Factorization</dt>
+      <dd class="tooltip-value" data-tooltip="factorization"></dd>
+    </div>
+  </dl>
+</div>
+</body>
+</html>
