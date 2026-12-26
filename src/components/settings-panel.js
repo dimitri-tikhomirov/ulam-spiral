@@ -172,6 +172,7 @@ export function initSettingsPanel(root, store, view, onResetView) {
   });
 
   setCollapsed(window.matchMedia('(max-width: 640px)').matches);
+  root.dataset.ready = '';
 
   syncUI(store.get());
   syncViewActions();

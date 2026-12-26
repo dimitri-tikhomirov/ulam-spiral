@@ -190,9 +190,26 @@
 }
 
 @media (max-width: 640px) {
-  .settings:not([data-collapsed]) {
+  .settings:not([data-collapsed])[data-ready] {
     width: calc(100vw - 2 * var(--edge-offset));
     z-index: 15;
+  }
+
+  .settings:not([data-ready]) {
+    width: auto;
+  }
+
+  .settings:not([data-ready]) .settings-header {
+    border-bottom: 0;
+  }
+
+  .settings:not([data-ready]) .settings-toggle-icon {
+    margin-top: -3px;
+    transform: rotate(45deg);
+  }
+
+  .settings:not([data-ready]) .settings-body {
+    display: none;
   }
 
   .settings-body {
