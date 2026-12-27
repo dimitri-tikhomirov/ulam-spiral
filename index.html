@@ -9,6 +9,13 @@
 >
 <title>Ulam spiral</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link
+  rel="preload"
+  href="/source-sans-3.woff2"
+  as="font"
+  type="font/woff2"
+  crossorigin
+>
 <link rel="stylesheet" href="/src/style.css">
 <script type="module" src="/src/main.js"></script>
 </head>
@@ -26,10 +33,6 @@
     <div class="info-stat">
       <dt class="info-stat-label">Primes</dt>
       <dd class="info-stat-value" data-stat="primes">—</dd>
-    </div>
-    <div class="info-stat">
-      <dt class="info-stat-label">Largest prime</dt>
-      <dd class="info-stat-value" data-stat="largest">—</dd>
     </div>
   </dl>
   <p class="info-hint">Pan, zoom, tap or hover for details</p>
@@ -130,21 +133,33 @@
     </fieldset>
 
     <div class="field">
-      <label class="checkbox-field">
-        <input class="checkbox" type="checkbox" name="showNumbers" checked>
-        <span class="checkbox-text">
+      <label class="toggle-field">
+        <span class="toggle-text">
           <span class="field-label">Show numbers</span>
           <span class="field-hint">Shown when cells are large enough</span>
         </span>
+        <input
+          class="toggle"
+          type="checkbox"
+          role="switch"
+          name="showNumbers"
+          checked
+        >
       </label>
     </div>
 
     <div class="field">
-      <label class="checkbox-field">
-        <input class="checkbox" type="checkbox" name="showGrid" checked>
-        <span class="checkbox-text">
+      <label class="toggle-field">
+        <span class="toggle-text">
           <span class="field-label">Show grid</span>
         </span>
+        <input
+          class="toggle"
+          type="checkbox"
+          role="switch"
+          name="showGrid"
+          checked
+        >
       </label>
     </div>
 

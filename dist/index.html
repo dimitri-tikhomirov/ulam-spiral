@@ -9,8 +9,15 @@
 >
 <title>Ulam spiral</title>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <script type="module" crossorigin src="./assets/index-BmEIigFa.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-C2ptadSF.css">
+<link
+  rel="preload"
+  href="./source-sans-3.woff2"
+  as="font"
+  type="font/woff2"
+  crossorigin
+>
+  <script type="module" crossorigin src="./assets/index-Di0T9c2M.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-2lMY83fg.css">
 </head>
 
 <body>
@@ -26,10 +33,6 @@
     <div class="info-stat">
       <dt class="info-stat-label">Primes</dt>
       <dd class="info-stat-value" data-stat="primes">—</dd>
-    </div>
-    <div class="info-stat">
-      <dt class="info-stat-label">Largest prime</dt>
-      <dd class="info-stat-value" data-stat="largest">—</dd>
     </div>
   </dl>
   <p class="info-hint">Pan, zoom, tap or hover for details</p>
@@ -130,21 +133,33 @@
     </fieldset>
 
     <div class="field">
-      <label class="checkbox-field">
-        <input class="checkbox" type="checkbox" name="showNumbers" checked>
-        <span class="checkbox-text">
+      <label class="toggle-field">
+        <span class="toggle-text">
           <span class="field-label">Show numbers</span>
           <span class="field-hint">Shown when cells are large enough</span>
         </span>
+        <input
+          class="toggle"
+          type="checkbox"
+          role="switch"
+          name="showNumbers"
+          checked
+        >
       </label>
     </div>
 
     <div class="field">
-      <label class="checkbox-field">
-        <input class="checkbox" type="checkbox" name="showGrid" checked>
-        <span class="checkbox-text">
+      <label class="toggle-field">
+        <span class="toggle-text">
           <span class="field-label">Show grid</span>
         </span>
+        <input
+          class="toggle"
+          type="checkbox"
+          role="switch"
+          name="showGrid"
+          checked
+        >
       </label>
     </div>
 
@@ -198,49 +213,47 @@
       </div>
     </fieldset>
 
-    <div class="field-stack">
-      <div class="field">
-        <div class="field-header">
-          <label class="field-label" for="opacity-slider">Opacity</label>
-          <output
-            class="field-value"
-            for="opacity-slider"
-            data-opacity-value
-          >0.55</output>
-        </div>
-        <div class="field-row">
-          <input
-            id="opacity-slider"
-            class="slider"
-            type="range"
-            min="0.05"
-            max="1"
-            step="0.01"
-            value="0.55"
-          >
-        </div>
+    <div class="field">
+      <div class="field-header">
+        <label class="field-label" for="opacity-slider">Opacity</label>
+        <output
+          class="field-value"
+          for="opacity-slider"
+          data-opacity-value
+        >0.55</output>
       </div>
+      <div class="field-row">
+        <input
+          id="opacity-slider"
+          class="slider"
+          type="range"
+          min="0.05"
+          max="1"
+          step="0.01"
+          value="0.55"
+        >
+      </div>
+    </div>
 
-      <div class="field">
-        <div class="field-header">
-          <label class="field-label" for="circle-size-slider">Circle size</label>
-          <output
-            class="field-value"
-            for="circle-size-slider"
-            data-circle-size-value
-          >0.025</output>
-        </div>
-        <div class="field-row">
-          <input
-            id="circle-size-slider"
-            class="slider"
-            type="range"
-            min="0.005"
-            max="0.1"
-            step="0.001"
-            value="0.025"
-          >
-        </div>
+    <div class="field">
+      <div class="field-header">
+        <label class="field-label" for="circle-size-slider">Circle size</label>
+        <output
+          class="field-value"
+          for="circle-size-slider"
+          data-circle-size-value
+        >0.025</output>
+      </div>
+      <div class="field-row">
+        <input
+          id="circle-size-slider"
+          class="slider"
+          type="range"
+          min="0.005"
+          max="0.1"
+          step="0.001"
+          value="0.025"
+        >
       </div>
     </div>
 

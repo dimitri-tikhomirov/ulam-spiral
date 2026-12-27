@@ -76,17 +76,8 @@ export function getStats(size) {
     }
   }
 
-  let largestPrime = 2;
-  for (let n = total; n >= 2; n -= 1) {
-    if (spf[n] === 0) {
-      largestPrime = n;
-      break;
-    }
-  }
-
   return {
     total,
     primes,
-    largestPrime,
   };
 }

@@ -26,8 +26,8 @@ export function initSettingsPanel(root, store, view, onResetView) {
   const circleModeRadios = Array.from(
     root.querySelectorAll('input[name="circleMode"]')
   );
-  const showNumbersCheckbox = root.querySelector('input[name="showNumbers"]');
-  const showGridCheckbox = root.querySelector('input[name="showGrid"]');
+  const showNumbersToggle = root.querySelector('input[name="showNumbers"]');
+  const showGridToggle = root.querySelector('input[name="showGrid"]');
   const themeRadios = Array.from(root.querySelectorAll('input[name="theme"]'));
   const saveSettingsButton = root.querySelector(
     '[data-action="save-settings"]'
@@ -62,8 +62,8 @@ export function initSettingsPanel(root, store, view, onResetView) {
     for (const radio of circleModeRadios) {
       radio.checked = radio.value === state.circleMode;
     }
-    showNumbersCheckbox.checked = state.showNumbers;
-    showGridCheckbox.checked = state.showGrid;
+    showNumbersToggle.checked = state.showNumbers;
+    showGridToggle.checked = state.showGrid;
     for (const radio of themeRadios) {
       radio.checked = radio.value === state.theme;
     }
@@ -95,12 +95,12 @@ export function initSettingsPanel(root, store, view, onResetView) {
     });
   }
 
-  showNumbersCheckbox.addEventListener('change', () => {
-    store.set({ showNumbers: showNumbersCheckbox.checked });
+  showNumbersToggle.addEventListener('change', () => {
+    store.set({ showNumbers: showNumbersToggle.checked });
   });
 
-  showGridCheckbox.addEventListener('change', () => {
-    store.set({ showGrid: showGridCheckbox.checked });
+  showGridToggle.addEventListener('change', () => {
+    store.set({ showGrid: showGridToggle.checked });
   });
 
   for (const radio of themeRadios) {

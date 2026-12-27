@@ -33,7 +33,7 @@
 
   --edge-offset: var(--space-3);
 
-  --font-sans: 'SourceSans3VF', Inter, 'Segoe UI Variable Text', 'Segoe UI', system-ui,
+  --font-sans: 'Source Sans 3', 'Segoe UI Variable Text', 'Segoe UI',
     -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', 'Noto Sans',
     'Liberation Sans', Arial, sans-serif;
 

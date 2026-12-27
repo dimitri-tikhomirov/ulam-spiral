@@ -1,3 +1,13 @@
+/* Fonts
+----------------------------------------------------------------------------- */
+@font-face {
+  font-display: swap;
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 400 700;
+  src: url('/source-sans-3.woff2') format('woff2');
+}
+
 /* Reset and base styles
 ----------------------------------------------------------------------------- */
 *,
@@ -23,6 +33,7 @@ body {
   font-weight: var(--weight-regular);
   line-height: var(--leading-normal);
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button,
