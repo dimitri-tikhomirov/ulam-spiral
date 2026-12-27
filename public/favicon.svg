@@ -6,11 +6,11 @@
   </defs>
   <g clip-path="url(#tile)">
     <rect width="48" height="48" fill="#21242c"/>
-    <path d="M16.375 1.125V46.875M31.625 1.125V46.875M1.125 16.375H46.875M1.125 31.625H46.875" stroke="#525a68" stroke-width="2.25"/>
+    <path d="M16.375 1.125V46.875M31.625 1.125V46.875M1.125 16.375H46.875M1.125 31.625H46.875" stroke="#21242c" stroke-width="2.25"/>
     <circle cx="39.25" cy="24" r="6.5" fill="#36b5a0"/>
     <circle cx="39.25" cy="8.75" r="6.5" fill="#36b5a0"/>
     <circle cx="8.75" cy="8.75" r="6.5" fill="#36b5a0"/>
     <circle cx="8.75" cy="39.25" r="6.5" fill="#36b5a0"/>
   </g>
-  <rect x="1.125" y="1.125" width="45.75" height="45.75" rx="4.875" fill="none" stroke="#525a68" stroke-width="2.25"/>
+  <rect x="1.125" y="1.125" width="45.75" height="45.75" rx="4.875" fill="none" stroke="#21242c" stroke-width="2.25"/>
 </svg>

@@ -2,7 +2,6 @@
 ----------------------------------------------------------------------------- */
 .info {
   max-width: calc(100vw - 2 * var(--edge-offset));
-  min-width: 15rem;
   padding: var(--panel-padding);
 }
 
@@ -55,7 +54,6 @@
 @media (max-width: 640px) {
   .info {
     max-width: calc(100vw - 2 * var(--edge-offset) - 8rem);
-    min-width: 0;
   }
 
   .info-title {
