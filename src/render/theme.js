@@ -21,7 +21,7 @@ function linearChannel(channel) {
   return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
 }
 
-function relativeLuminance({ r, g, b }) {
+export function relativeLuminance({ r, g, b }) {
   return (
     0.2126 * linearChannel(r) +
     0.7152 * linearChannel(g) +
@@ -67,17 +67,23 @@ export function readCanvasTheme() {
   const computed = getComputedStyle(document.documentElement);
   const get = (name) => computed.getPropertyValue(name).trim();
 
+  const surfaceRgb = parseCssColor(get('--color-surface'));
+  const textRgb = parseCssColor(get('--color-text'));
   const accentRgb = parseCssColor(get('--color-accent'));
+  const onAccentRgb = parseCssColor(get('--color-on-accent'));
 
   return {
     bg: parseCssColor(get('--color-bg')).css,
-    surface: parseCssColor(get('--color-surface')).css,
+    surface: surfaceRgb.css,
+    surfaceRgb,
     gridLine: parseCssColor(get('--color-grid-line')).css,
-    text: parseCssColor(get('--color-text')).css,
+    text: textRgb.css,
+    textLuminance: relativeLuminance(textRgb),
     textMuted: parseCssColor(get('--color-text-muted')).css,
     accent: accentRgb.css,
     accentRgb,
-    onAccent: parseCssColor(get('--color-on-accent')).css,
+    onAccent: onAccentRgb.css,
+    onAccentLuminance: relativeLuminance(onAccentRgb),
     fontSans: get('--font-sans'),
   };
 }

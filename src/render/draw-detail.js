@@ -1,8 +1,44 @@
 import { CIRCLE_SCALE } from '../config.js';
 import { numberAt } from '../math/spiral.js';
+import { relativeLuminance } from './theme.js';
+
+const MIN_COVER_RADIUS = 0.35;
 
 let cachedFontFamily = '';
 let cachedDigitWidth = 0.6;
+let coverCountsBuffer = new Uint8Array(0);
+
+function getCoverCounts(length) {
+  if (coverCountsBuffer.length < length) {
+    coverCountsBuffer = new Uint8Array(length);
+  }
+  coverCountsBuffer.fill(0, 0, length);
+  return coverCountsBuffer;
+}
+
+function contrastRatio(lumA, lumB) {
+  const lighter = Math.max(lumA, lumB);
+  const darker = Math.min(lumA, lumB);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function shouldUseOnAccent(count, opacity, theme) {
+  if (count <= 0) return false;
+
+  const alpha = 1 - (1 - opacity) ** count;
+  const invAlpha = 1 - alpha;
+  const { surfaceRgb, accentRgb, textLuminance, onAccentLuminance } = theme;
+  const bgLuminance = relativeLuminance({
+    r: surfaceRgb.r * invAlpha + accentRgb.r * alpha,
+    g: surfaceRgb.g * invAlpha + accentRgb.g * alpha,
+    b: surfaceRgb.b * invAlpha + accentRgb.b * alpha,
+  });
+
+  return (
+    contrastRatio(bgLuminance, onAccentLuminance) >
+    contrastRatio(bgLuminance, textLuminance)
+  );
+}
 
 function getDigitWidth(ctx, fontSans) {
   if (fontSans === cachedFontFamily) return cachedDigitWidth;
@@ -121,6 +157,34 @@ export function drawDetail(
     }
   }
 
+  // Precompute number sizing so divisor circle pass knows whether to track coverage
+  const fontSizes = showNumbers ? new Array(8) : null;
+  const alphas = showNumbers ? new Array(8) : null;
+  let anyNumbersVisible = false;
+
+  if (showNumbers) {
+    const digitWidth = getDigitWidth(ctx, theme.fontSans);
+
+    for (let d = 1; d <= 7; d += 1) {
+      const fontSize = Math.min(
+        0.42 * scale,
+        (0.8 * scale) / (d * digitWidth)
+      );
+      fontSizes[d] = fontSize;
+      alphas[d] = clamp((fontSize - 8) / 2, 0, 1);
+      if (alphas[d] > 0) {
+        anyNumbersVisible = true;
+      }
+    }
+  }
+
+  const visCols = colEnd - colStart + 1;
+  const visRows = rowEnd - rowStart + 1;
+  const trackCoverage = circleMode === 'divisors' && anyNumbersVisible;
+  const coverCounts = trackCoverage
+    ? getCoverCounts(visCols * visRows)
+    : null;
+
   // Circles (clipped to grid bounds)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.save();
@@ -129,8 +193,9 @@ export function drawDetail(
   ctx.clip();
 
   if (circleMode === 'divisors') {
-    const radiusUnit = circleSize * scale * CIRCLE_SCALE;
-    const pad = Math.ceil(maxValue * circleSize * CIRCLE_SCALE);
+    const radiusCellsUnit = circleSize * CIRCLE_SCALE;
+    const radiusUnit = radiusCellsUnit * scale;
+    const pad = Math.ceil(maxValue * radiusCellsUnit);
     const drawColStart = Math.max(-half, colStart - pad);
     const drawColEnd = Math.min(half, colEnd + pad);
     const drawRowStart = Math.max(-half, rowStart - pad);
@@ -152,6 +217,33 @@ export function drawDetail(
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.fill();
+
+        if (!coverCounts) continue;
+        const radiusCells = d * radiusCellsUnit;
+        if (radiusCells < MIN_COVER_RADIUS) continue;
+
+        const rSq = radiusCells * radiusCells;
+        const rFloor = Math.floor(radiusCells);
+        const targetRowStart = Math.max(rowStart, row - rFloor);
+        const targetRowEnd = Math.min(rowEnd, row + rFloor);
+        const targetColStart = Math.max(colStart, col - rFloor);
+        const targetColEnd = Math.min(colEnd, col + rFloor);
+
+        for (let tr = targetRowStart; tr <= targetRowEnd; tr += 1) {
+          const dy = tr - row;
+          const dySq = dy * dy;
+          const coverRowOffset = (tr - rowStart) * visCols - colStart;
+
+          for (let tc = targetColStart; tc <= targetColEnd; tc += 1) {
+            const dx = tc - col;
+            if (dx * dx + dySq <= rSq) {
+              const idx = coverRowOffset + tc;
+              if (coverCounts[idx] < 255) {
+                coverCounts[idx] += 1;
+              }
+            }
+          }
+        }
       }
     }
   } else {
@@ -181,77 +273,63 @@ export function drawDetail(
   ctx.restore();
 
   // Numbers
-  if (showNumbers) {
-    const digitWidth = getDigitWidth(ctx, theme.fontSans);
-    const fontSizes = new Array(8);
-    const alphas = new Array(8);
-    let anyVisible = false;
+  if (anyNumbersVisible) {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
 
-    for (let d = 1; d <= 7; d += 1) {
-      const fontSize = Math.min(
-        0.42 * scale,
-        (0.8 * scale) / (d * digitWidth)
-      );
-      fontSizes[d] = fontSize;
-      alphas[d] = clamp((fontSize - 8) / 2, 0, 1);
-      if (alphas[d] > 0) {
-        anyVisible = true;
-      }
-    }
+    let lastDigits = -1;
+    let lastTone = -1;
+    let lastAlpha = -1;
+    const toneByCount = coverCounts ? [] : null;
 
-    if (anyVisible) {
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
+    for (let row = rowStart; row <= rowEnd; row += 1) {
+      const cy = offsetY + row * scale;
+      const y = -row;
+      const rowOffset = (row + half) * size + half;
+      const coverRowOffset = (row - rowStart) * visCols - colStart;
 
-      let lastDigits = -1;
-      let lastTone = -1;
-      let lastAlpha = -1;
-      const divisorCoverThreshold =
-        circleMode === 'divisors' && opacity >= 0.4
-          ? 0.35 / (circleSize * CIRCLE_SCALE)
-          : Infinity;
+      for (let col = colStart; col <= colEnd; col += 1) {
+        const n = numberAt(col, y, rotation, startDirection);
+        const d = countDigits(n);
+        const alpha = alphas[d];
+        if (alpha <= 0) continue;
 
-      for (let row = rowStart; row <= rowEnd; row += 1) {
-        const cy = offsetY + row * scale;
-        const y = -row;
-        const rowOffset = (row + half) * size + half;
+        if (d !== lastDigits) {
+          ctx.font = `500 ${fontSizes[d].toFixed(2)}px ${theme.fontSans}`;
+          lastDigits = d;
+        }
 
-        for (let col = colStart; col <= colEnd; col += 1) {
-          const n = numberAt(col, y, rotation, startDirection);
-          const d = countDigits(n);
-          const alpha = alphas[d];
-          if (alpha <= 0) continue;
+        if (alpha !== lastAlpha) {
+          ctx.globalAlpha = alpha;
+          lastAlpha = alpha;
+        }
 
-          if (d !== lastDigits) {
-            ctx.font = `500 ${fontSizes[d].toFixed(2)}px ${theme.fontSans}`;
-            lastDigits = d;
+        if (coverCounts) {
+          const count = coverCounts[coverRowOffset + col];
+          let tone = toneByCount[count];
+          if (tone === undefined) {
+            tone = shouldUseOnAccent(count, opacity, theme) ? 1 : 0;
+            toneByCount[count] = tone;
           }
-
-          if (alpha !== lastAlpha) {
-            ctx.globalAlpha = alpha;
-            lastAlpha = alpha;
+          if (tone !== lastTone) {
+            ctx.fillStyle = tone === 1 ? theme.onAccent : theme.text;
+            lastTone = tone;
           }
-
+        } else {
           const cellValue = values[rowOffset + col];
-          if (circleMode === 'divisors') {
-            const tone = cellValue >= divisorCoverThreshold ? 1 : 0;
-            if (tone !== lastTone) {
-              ctx.fillStyle = tone === 1 ? theme.onAccent : theme.text;
-              lastTone = tone;
-            }
-          } else if (cellValue !== lastTone) {
+          if (cellValue !== lastTone) {
             ctx.fillStyle =
               cellValue === 1 ? theme.onAccent : theme.textMuted;
             lastTone = cellValue;
           }
-
-          const cx = offsetX + col * scale;
-          ctx.fillText(String(n), cx, cy);
         }
-      }
 
-      ctx.globalAlpha = 1;
+        const cx = offsetX + col * scale;
+        ctx.fillText(String(n), cx, cy);
+      }
     }
+
+    ctx.globalAlpha = 1;
   }
 
   // Hover ring
