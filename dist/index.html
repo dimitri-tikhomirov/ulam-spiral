@@ -16,8 +16,8 @@
   type="font/woff2"
   crossorigin
 >
-  <script type="module" crossorigin src="./assets/index-elXsBcZj.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-2lMY83fg.css">
+  <script type="module" crossorigin src="./assets/index-Dae73svS.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BNvC3xjl.css">
 </head>
 
 <body>
@@ -53,228 +53,244 @@
   </div>
 
   <div id="settings-body" class="settings-body">
-    <fieldset class="field field-group">
-      <legend class="field-label">Mode</legend>
-      <div class="segmented" role="radiogroup">
-        <label class="segmented-option">
-          <input type="radio" name="circleMode" value="primes">
-          <span>Primes</span>
-        </label>
-        <label class="segmented-option">
-          <input type="radio" name="circleMode" value="divisors" checked>
-          <span>Divisors</span>
-        </label>
-      </div>
-    </fieldset>
+    <section class="settings-section">
+      <h2 class="settings-section-title">Spiral</h2>
 
-    <div class="field">
-      <div class="field-header">
-        <label class="field-label" for="size-slider">Side length</label>
-      </div>
-      <div class="field-row">
-        <input
-          id="size-slider"
-          class="slider"
-          type="range"
-          min="11"
-          max="1001"
-          step="2"
-          value="317"
-        >
-        <input
-          class="input"
-          type="number"
-          inputmode="numeric"
-          min="11"
-          max="1001"
-          step="2"
-          value="317"
-          aria-label="Side length in cells"
-          data-size-input
-        >
-      </div>
-      <p class="field-hint">Cells per side, odd, 11–1001</p>
-    </div>
+      <fieldset class="field field-group">
+        <legend class="field-label">Mode</legend>
+        <div class="segmented" role="radiogroup">
+          <label class="segmented-option">
+            <input type="radio" name="circleMode" value="primes">
+            <span>Primes</span>
+          </label>
+          <label class="segmented-option">
+            <input type="radio" name="circleMode" value="divisors" checked>
+            <span>Divisors</span>
+          </label>
+        </div>
+      </fieldset>
 
-    <fieldset class="field field-group">
-      <legend class="field-label">Rotation</legend>
-      <div class="segmented" role="radiogroup">
-        <label class="segmented-option">
-          <input type="radio" name="rotation" value="ccw" checked>
-          <span>Counterclockwise</span>
-        </label>
-        <label class="segmented-option">
-          <input type="radio" name="rotation" value="cw">
-          <span>Clockwise</span>
-        </label>
-      </div>
-    </fieldset>
-
-    <fieldset class="field field-group">
-      <legend class="field-label">Starting direction</legend>
-      <div class="segmented segmented-four" role="radiogroup">
-        <label class="segmented-option">
-          <input type="radio" name="startDirection" value="right" checked>
-          <span>Right</span>
-        </label>
-        <label class="segmented-option">
-          <input type="radio" name="startDirection" value="top">
-          <span>Top</span>
-        </label>
-        <label class="segmented-option">
-          <input type="radio" name="startDirection" value="left">
-          <span>Left</span>
-        </label>
-        <label class="segmented-option">
-          <input type="radio" name="startDirection" value="down">
-          <span>Down</span>
-        </label>
-      </div>
-    </fieldset>
-
-    <div class="field">
-      <label class="toggle-field">
-        <span class="toggle-text">
-          <span class="field-label">Show numbers</span>
-          <span class="field-hint">Shown when cells are large enough</span>
-        </span>
-        <input
-          class="toggle"
-          type="checkbox"
-          role="switch"
-          name="showNumbers"
-          checked
-        >
-      </label>
-    </div>
-
-    <div class="field">
-      <label class="toggle-field">
-        <span class="toggle-text">
-          <span class="field-label">Show grid</span>
-        </span>
-        <input
-          class="toggle"
-          type="checkbox"
-          role="switch"
-          name="showGrid"
-          checked
-        >
-      </label>
-    </div>
-
-    <fieldset class="field field-group">
-      <legend class="field-label">Theme</legend>
-      <div class="segmented segmented-three" role="radiogroup">
-        <label class="segmented-option">
-          <input type="radio" name="theme" value="system">
-          <span>System</span>
-        </label>
-        <label class="segmented-option">
-          <input type="radio" name="theme" value="light">
-          <span>Light</span>
-        </label>
-        <label class="segmented-option">
-          <input type="radio" name="theme" value="dark" checked>
-          <span>Dark</span>
-        </label>
-      </div>
-    </fieldset>
-
-    <fieldset class="field field-group">
-      <legend class="field-label">Color</legend>
-      <div class="swatches">
-        <label class="swatch swatch-green" title="Green">
-          <input type="radio" name="color" value="green" aria-label="Green" checked>
-        </label>
-        <label class="swatch swatch-red" title="Red">
-          <input type="radio" name="color" value="red" aria-label="Red">
-        </label>
-        <label class="swatch swatch-blue" title="Blue">
-          <input type="radio" name="color" value="blue" aria-label="Blue">
-        </label>
-        <label class="swatch swatch-gold" title="Gold">
-          <input type="radio" name="color" value="gold" aria-label="Gold">
-        </label>
-        <label class="swatch swatch-purple" title="Purple">
-          <input type="radio" name="color" value="purple" aria-label="Purple">
-        </label>
-        <label class="swatch swatch-mono" title="Monochrome">
-          <input type="radio" name="color" value="mono" aria-label="Monochrome">
-        </label>
-        <div class="swatch swatch-custom" title="Custom color" data-swatch-custom>
+      <div class="field">
+        <div class="field-header">
+          <label class="field-label" for="size-slider">Side length</label>
+        </div>
+        <div class="field-row">
           <input
-            class="swatch-picker"
-            type="color"
-            value="#d9772b"
-            aria-label="Custom color"
+            id="size-slider"
+            class="slider"
+            type="range"
+            min="11"
+            max="1001"
+            step="2"
+            value="317"
+          >
+          <input
+            class="input"
+            type="number"
+            inputmode="numeric"
+            min="11"
+            max="1001"
+            step="2"
+            value="317"
+            aria-label="Side length in cells"
+            data-size-input
+          >
+        </div>
+        <p class="field-hint">Cells per side, odd, 11–1001</p>
+      </div>
+
+      <fieldset class="field field-group">
+        <legend class="field-label">Rotation</legend>
+        <div class="segmented" role="radiogroup">
+          <label class="segmented-option">
+            <input type="radio" name="rotation" value="ccw" checked>
+            <span>Counterclockwise</span>
+          </label>
+          <label class="segmented-option">
+            <input type="radio" name="rotation" value="cw">
+            <span>Clockwise</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field field-group">
+        <legend class="field-label">Starting direction</legend>
+        <div class="segmented segmented-four" role="radiogroup">
+          <label class="segmented-option">
+            <input type="radio" name="startDirection" value="right" checked>
+            <span>Right</span>
+          </label>
+          <label class="segmented-option">
+            <input type="radio" name="startDirection" value="top">
+            <span>Top</span>
+          </label>
+          <label class="segmented-option">
+            <input type="radio" name="startDirection" value="left">
+            <span>Left</span>
+          </label>
+          <label class="segmented-option">
+            <input type="radio" name="startDirection" value="down">
+            <span>Down</span>
+          </label>
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="settings-section">
+      <h2 class="settings-section-title">Display</h2>
+
+      <div class="field">
+        <label class="toggle-field">
+          <span class="toggle-text">
+            <span class="field-label">Show numbers</span>
+            <span class="field-hint">Shown when cells are large enough</span>
+          </span>
+          <input
+            class="toggle"
+            type="checkbox"
+            role="switch"
+            name="showNumbers"
+            checked
+          >
+        </label>
+      </div>
+
+      <div class="field">
+        <label class="toggle-field">
+          <span class="toggle-text">
+            <span class="field-label">Show grid</span>
+          </span>
+          <input
+            class="toggle"
+            type="checkbox"
+            role="switch"
+            name="showGrid"
+            checked
+          >
+        </label>
+      </div>
+    </section>
+
+    <section class="settings-section">
+      <h2 class="settings-section-title">Appearance</h2>
+
+      <fieldset class="field field-group">
+        <legend class="field-label">Theme</legend>
+        <div class="segmented segmented-three" role="radiogroup">
+          <label class="segmented-option">
+            <input type="radio" name="theme" value="system">
+            <span>System</span>
+          </label>
+          <label class="segmented-option">
+            <input type="radio" name="theme" value="light">
+            <span>Light</span>
+          </label>
+          <label class="segmented-option">
+            <input type="radio" name="theme" value="dark" checked>
+            <span>Dark</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field field-group">
+        <legend class="field-label">Color</legend>
+        <div class="swatches">
+          <label class="swatch swatch-green" title="Green">
+            <input type="radio" name="color" value="green" aria-label="Green" checked>
+          </label>
+          <label class="swatch swatch-red" title="Red">
+            <input type="radio" name="color" value="red" aria-label="Red">
+          </label>
+          <label class="swatch swatch-blue" title="Blue">
+            <input type="radio" name="color" value="blue" aria-label="Blue">
+          </label>
+          <label class="swatch swatch-gold" title="Gold">
+            <input type="radio" name="color" value="gold" aria-label="Gold">
+          </label>
+          <label class="swatch swatch-purple" title="Purple">
+            <input type="radio" name="color" value="purple" aria-label="Purple">
+          </label>
+          <label class="swatch swatch-mono" title="Monochrome">
+            <input type="radio" name="color" value="mono" aria-label="Monochrome">
+          </label>
+          <div class="swatch swatch-custom" title="Custom color" data-swatch-custom>
+            <input
+              class="swatch-picker"
+              type="color"
+              value="#d9772b"
+              aria-label="Custom color"
+            >
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <div class="field-header">
+          <label class="field-label" for="opacity-slider">Opacity</label>
+          <output
+            class="field-value"
+            for="opacity-slider"
+            data-opacity-value
+          >0.55</output>
+        </div>
+        <div class="field-row">
+          <input
+            id="opacity-slider"
+            class="slider"
+            type="range"
+            min="0.05"
+            max="1"
+            step="0.01"
+            value="0.55"
           >
         </div>
       </div>
-    </fieldset>
 
-    <div class="field">
-      <div class="field-header">
-        <label class="field-label" for="opacity-slider">Opacity</label>
-        <output
-          class="field-value"
-          for="opacity-slider"
-          data-opacity-value
-        >0.55</output>
+      <div class="field">
+        <div class="field-header">
+          <label class="field-label" for="circle-size-slider">Circle size</label>
+          <output
+            class="field-value"
+            for="circle-size-slider"
+            data-circle-size-value
+          >0.025</output>
+        </div>
+        <div class="field-row">
+          <input
+            id="circle-size-slider"
+            class="slider"
+            type="range"
+            min="0.005"
+            max="0.1"
+            step="0.001"
+            value="0.025"
+          >
+        </div>
       </div>
-      <div class="field-row">
-        <input
-          id="opacity-slider"
-          class="slider"
-          type="range"
-          min="0.05"
-          max="1"
-          step="0.01"
-          value="0.55"
-        >
-      </div>
-    </div>
+    </section>
 
-    <div class="field">
-      <div class="field-header">
-        <label class="field-label" for="circle-size-slider">Circle size</label>
-        <output
-          class="field-value"
-          for="circle-size-slider"
-          data-circle-size-value
-        >0.025</output>
-      </div>
-      <div class="field-row">
-        <input
-          id="circle-size-slider"
-          class="slider"
-          type="range"
-          min="0.005"
-          max="0.1"
-          step="0.001"
-          value="0.025"
-        >
-      </div>
-    </div>
+    <section class="settings-section">
+      <h2 class="settings-section-title">Actions</h2>
 
-    <div class="settings-actions">
-      <button
-        class="button"
-        type="button"
-        data-action="save-settings"
-      >Save settings</button>
-      <button
-        class="button"
-        type="button"
-        data-action="load-settings"
-      >Load settings</button>
-      <button
-        class="button settings-reset"
-        type="button"
-        data-action="reset-settings"
-        disabled
-      >Reset settings</button>
-    </div>
+      <div class="settings-actions">
+        <button
+          class="button"
+          type="button"
+          data-action="export-settings"
+        >Export settings</button>
+        <button
+          class="button"
+          type="button"
+          data-action="import-settings"
+        >Import settings</button>
+        <button
+          class="button settings-reset"
+          type="button"
+          data-action="reset-settings"
+          disabled
+        >Reset settings</button>
+      </div>
+    </section>
     <input
       type="file"
       accept=".json,application/json"

@@ -29,11 +29,11 @@ export function initSettingsPanel(root, store, view, onResetView) {
   const showNumbersToggle = root.querySelector('input[name="showNumbers"]');
   const showGridToggle = root.querySelector('input[name="showGrid"]');
   const themeRadios = Array.from(root.querySelectorAll('input[name="theme"]'));
-  const saveSettingsButton = root.querySelector(
-    '[data-action="save-settings"]'
+  const exportSettingsButton = root.querySelector(
+    '[data-action="export-settings"]'
   );
-  const loadSettingsButton = root.querySelector(
-    '[data-action="load-settings"]'
+  const importSettingsButton = root.querySelector(
+    '[data-action="import-settings"]'
   );
   const resetViewButton = root.querySelector('[data-action="reset-view"]');
   const resetSettingsButton = root.querySelector(
@@ -110,7 +110,7 @@ export function initSettingsPanel(root, store, view, onResetView) {
     });
   }
 
-  saveSettingsButton.addEventListener('click', () => {
+  exportSettingsButton.addEventListener('click', () => {
     setError('');
     const json = serializeSettings(store.get());
     const blob = new Blob([json], { type: 'application/json' });
@@ -124,7 +124,7 @@ export function initSettingsPanel(root, store, view, onResetView) {
     }, 1000);
   });
 
-  loadSettingsButton.addEventListener('click', () => {
+  importSettingsButton.addEventListener('click', () => {
     setError('');
     fileInput.click();
   });
@@ -140,7 +140,7 @@ export function initSettingsPanel(root, store, view, onResetView) {
       setError('');
       store.set(nextSettings);
     } catch {
-      setError('Could not load settings from that file.');
+      setError('Could not import settings from that file.');
     }
   });
 
