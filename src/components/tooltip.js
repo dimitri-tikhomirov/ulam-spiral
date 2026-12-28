@@ -1,4 +1,4 @@
-import { countDivisors, factorize, isPrime } from '../math/primes.js';
+import { factorize, isPrime } from '../math/primes.js';
 import { numberAt } from '../math/spiral.js';
 import { appendFactorization, formatNumber } from '../utils/format.js';
 
@@ -25,6 +25,10 @@ export function initTooltip(root, canvas, view, store, onHoverCell) {
   let posRafId = 0;
 
   function hide() {
+    if (posRafId !== 0) {
+      cancelAnimationFrame(posRafId);
+      posRafId = 0;
+    }
     if (!('hidden' in root.dataset)) {
       root.dataset.hidden = '';
       root.setAttribute('aria-hidden', 'true');
@@ -40,9 +44,12 @@ export function initTooltip(root, canvas, view, store, onHoverCell) {
     hide();
   }
 
-  function positionNow() {
-    posRafId = 0;
-    if ('hidden' in root.dataset) return;
+  function positionNow(force = false) {
+    if (posRafId !== 0) {
+      cancelAnimationFrame(posRafId);
+      posRafId = 0;
+    }
+    if (!force && 'hidden' in root.dataset) return;
 
     const width = root.offsetWidth;
     const height = root.offsetHeight;
@@ -114,9 +121,13 @@ export function initTooltip(root, canvas, view, store, onHoverCell) {
     }
 
     const factors = factorize(n);
+    let divisorCount = 1;
+    for (let i = 0; i < factors.length; i += 1) {
+      divisorCount *= factors[i][1] + 1;
+    }
     statusContainer.dataset.kind = 'composite';
     statusEl.textContent = 'Composite';
-    divisorsEl.textContent = formatNumber(countDivisors(n));
+    divisorsEl.textContent = formatNumber(divisorCount);
     factorizationRow.hidden = false;
     appendFactorization(factorizationEl, factors);
   }
@@ -130,8 +141,10 @@ export function initTooltip(root, canvas, view, store, onHoverCell) {
     updateContent(n);
 
     if ('hidden' in root.dataset) {
+      positionNow(true);
       delete root.dataset.hidden;
       root.setAttribute('aria-hidden', 'false');
+      return;
     }
 
     requestPosition();

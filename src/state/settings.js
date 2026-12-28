@@ -30,8 +30,20 @@ export const defaultSettings = {
   circleSize: DIVISOR_RADIUS_UNIT,
 };
 
-export function normalizeSize(value) {
+function toFiniteNumber(value) {
+  if (
+    value === null ||
+    typeof value === 'boolean' ||
+    (typeof value === 'string' && value.trim() === '')
+  ) {
+    return NaN;
+  }
   const num = Number(value);
+  return Number.isFinite(num) ? num : NaN;
+}
+
+export function normalizeSize(value) {
+  const num = toFiniteNumber(value);
   if (!Number.isFinite(num)) return DEFAULT_SIZE;
 
   const clamped = Math.min(MAX_SIZE, Math.max(MIN_SIZE, Math.round(num)));
@@ -40,7 +52,7 @@ export function normalizeSize(value) {
 }
 
 export function normalizeOpacity(value) {
-  const num = Number(value);
+  const num = toFiniteNumber(value);
   if (!Number.isFinite(num)) return DIVISOR_CIRCLE_ALPHA;
 
   const clamped = Math.min(MAX_OPACITY, Math.max(MIN_OPACITY, num));
@@ -48,7 +60,7 @@ export function normalizeOpacity(value) {
 }
 
 export function normalizeCircleSize(value) {
-  const num = Number(value);
+  const num = toFiniteNumber(value);
   if (!Number.isFinite(num)) return DIVISOR_RADIUS_UNIT;
 
   const clamped = Math.min(MAX_CIRCLE_SIZE, Math.max(MIN_CIRCLE_SIZE, num));

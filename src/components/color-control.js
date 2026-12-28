@@ -1,5 +1,3 @@
-import { areDefaultSettings } from '../state/settings.js';
-
 const DEFAULT_CUSTOM_COLOR = '#d9772b';
 
 function isHexColor(value) {
@@ -28,10 +26,6 @@ export function initColorControl(root, store) {
       customSwatch.dataset.checked = '';
     } else {
       delete customSwatch.dataset.checked;
-      if (areDefaultSettings(state)) {
-        lastCustomColor = DEFAULT_CUSTOM_COLOR;
-        hasChosenCustom = false;
-      }
     }
 
     picker.value = lastCustomColor;
@@ -60,11 +54,19 @@ export function initColorControl(root, store) {
   picker.addEventListener('input', handleCustomPick);
   picker.addEventListener('change', handleCustomPick);
 
+  function reset() {
+    lastCustomColor = DEFAULT_CUSTOM_COLOR;
+    hasChosenCustom = false;
+    syncUI(store.get());
+  }
+
   syncUI(store.get());
 
   store.subscribe((state, prevState) => {
-    if (state.color !== prevState.color || areDefaultSettings(state)) {
+    if (state.color !== prevState.color) {
       syncUI(state);
     }
   });
+
+  return { reset };
 }

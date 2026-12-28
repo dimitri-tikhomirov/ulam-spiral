@@ -9,10 +9,11 @@ import { initDivisorControls } from './divisor-controls.js';
 import { initSizeControl } from './size-control.js';
 
 const SETTINGS_FILENAME = 'ulam-spiral-settings.json';
+const MAX_SETTINGS_FILE_BYTES = 100 * 1024;
 
 export function initSettingsPanel(root, store, view, onResetView) {
   initSizeControl(root, store);
-  initColorControl(root, store);
+  const colorControl = initColorControl(root, store);
   initDivisorControls(root, store);
 
   const toggleButton = root.querySelector('[data-settings-toggle]');
@@ -134,13 +135,18 @@ export function initSettingsPanel(root, store, view, onResetView) {
     fileInput.value = '';
     if (!file) return;
 
+    if (file.size > MAX_SETTINGS_FILE_BYTES) {
+      setError('Settings file is too large. Choose a valid JSON settings file.');
+      return;
+    }
+
     try {
       const text = await file.text();
       const nextSettings = parseSettings(text);
       setError('');
       store.set(nextSettings);
     } catch {
-      setError('Could not import settings from that file.');
+      setError('Could not import settings. Choose a valid JSON settings file.');
     }
   });
 
@@ -152,6 +158,7 @@ export function initSettingsPanel(root, store, view, onResetView) {
   resetSettingsButton.addEventListener('click', () => {
     setError('');
     store.set(defaultSettings);
+    colorControl.reset();
   });
 
   function setCollapsed(collapsed) {

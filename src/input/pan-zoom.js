@@ -67,7 +67,11 @@ export function initPanZoom(canvas, view, onViewChange, onDragChange, onTap) {
   canvas.addEventListener('pointerdown', (event) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
 
-    canvas.setPointerCapture(event.pointerId);
+    try {
+      canvas.setPointerCapture(event.pointerId);
+    } catch {
+      // Ignore synthetic or already-ended pointers that cannot be captured.
+    }
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
 
     if (pointers.size === 1) {
@@ -86,6 +90,9 @@ export function initPanZoom(canvas, view, onViewChange, onDragChange, onTap) {
       tapCandidate = null;
       setDragging(true);
       lastPinch = getPinchMetrics(pointers);
+    } else {
+      tapCandidate = null;
+      lastPinch = null;
     }
   });
 
@@ -164,7 +171,9 @@ export function initPanZoom(canvas, view, onViewChange, onDragChange, onTap) {
       canvas.releasePointerCapture(event.pointerId);
     }
 
-    if (pointers.size < 2) {
+    if (pointers.size === 2) {
+      lastPinch = getPinchMetrics(pointers);
+    } else {
       lastPinch = null;
     }
     if (pointers.size === 0) {
@@ -181,6 +190,14 @@ export function initPanZoom(canvas, view, onViewChange, onDragChange, onTap) {
   });
   canvas.addEventListener('pointercancel', (event) => {
     endPointer(event, false);
+  });
+
+  window.addEventListener('blur', () => {
+    if (pointers.size === 0 && tapCandidate === null) return;
+    pointers.clear();
+    lastPinch = null;
+    tapCandidate = null;
+    setDragging(false);
   });
 
   canvas.addEventListener(
@@ -242,8 +259,9 @@ export function initPanZoom(canvas, view, onViewChange, onDragChange, onTap) {
 
       if (event.key === '0' || event.code === 'Numpad0') {
         event.preventDefault();
-        view.reset();
-        onViewChange();
+        if (view.reset()) {
+          onViewChange();
+        }
         return;
       }
     }

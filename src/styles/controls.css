@@ -391,12 +391,6 @@
     gap: 0.875rem;
   }
 
-  .swatch::before {
-    content: '';
-    inset: -7px;
-    position: absolute;
-  }
-
   .swatch input {
     height: calc(100% + 14px);
     inset: -7px;

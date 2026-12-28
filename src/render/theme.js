@@ -18,7 +18,7 @@ function parseCssColor(cssColor) {
 
 function linearChannel(channel) {
   const s = channel / 255;
-  return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
 }
 
 export function relativeLuminance({ r, g, b }) {
@@ -27,6 +27,12 @@ export function relativeLuminance({ r, g, b }) {
     0.7152 * linearChannel(g) +
     0.0722 * linearChannel(b)
   );
+}
+
+export function contrastRatio(lumA, lumB) {
+  const lighter = Math.max(lumA, lumB);
+  const darker = Math.min(lumA, lumB);
+  return (lighter + 0.05) / (darker + 0.05);
 }
 
 const darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -53,11 +59,16 @@ export function syncAccentTokens(color) {
 
   const computed = getComputedStyle(document.documentElement);
   const resolvedAccent = computed.getPropertyValue('--color-accent').trim();
-  const rgb = parseCssColor(resolvedAccent);
-  const luminance = relativeLuminance(rgb);
+  const luminance = relativeLuminance(parseCssColor(resolvedAccent));
+  const darkLum = relativeLuminance(
+    parseCssColor(computed.getPropertyValue('--color-on-accent-dark').trim())
+  );
+  const lightLum = relativeLuminance(
+    parseCssColor(computed.getPropertyValue('--color-on-accent-light').trim())
+  );
 
   const onAccentToken =
-    luminance > 0.3
+    contrastRatio(luminance, darkLum) > contrastRatio(luminance, lightLum)
       ? 'var(--color-on-accent-dark)'
       : 'var(--color-on-accent-light)';
   rootStyle.setProperty('--color-on-accent', onAccentToken);

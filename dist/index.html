@@ -16,12 +16,12 @@
   type="font/woff2"
   crossorigin
 >
-  <script type="module" crossorigin src="./assets/index-Dae73svS.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BNvC3xjl.css">
+  <script type="module" crossorigin src="./assets/index-EnY-SmOt.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-uYCgyd7t.css">
 </head>
 
 <body>
-<canvas class="spiral" aria-label="Ulam spiral"></canvas>
+<canvas class="spiral" role="img" aria-label="Ulam spiral"></canvas>
 
 <section class="panel info" aria-label="Spiral statistics">
   <h1 class="info-title">Ulam spiral</h1>
@@ -58,7 +58,7 @@
 
       <fieldset class="field field-group">
         <legend class="field-label">Mode</legend>
-        <div class="segmented" role="radiogroup">
+        <div class="segmented">
           <label class="segmented-option">
             <input type="radio" name="circleMode" value="primes">
             <span>Primes</span>
@@ -83,25 +83,29 @@
             max="1001"
             step="2"
             value="317"
+            aria-describedby="size-hint"
           >
           <input
             class="input"
             type="number"
+            name="size"
+            autocomplete="off"
             inputmode="numeric"
             min="11"
             max="1001"
             step="2"
             value="317"
             aria-label="Side length in cells"
+            aria-describedby="size-hint"
             data-size-input
           >
         </div>
-        <p class="field-hint">Cells per side, odd, 11–1001</p>
+        <p id="size-hint" class="field-hint">Cells per side, odd, 11–1001</p>
       </div>
 
       <fieldset class="field field-group">
         <legend class="field-label">Rotation</legend>
-        <div class="segmented" role="radiogroup">
+        <div class="segmented">
           <label class="segmented-option">
             <input type="radio" name="rotation" value="ccw" checked>
             <span>Counterclockwise</span>
@@ -115,7 +119,7 @@
 
       <fieldset class="field field-group">
         <legend class="field-label">Starting direction</legend>
-        <div class="segmented segmented-four" role="radiogroup">
+        <div class="segmented segmented-four">
           <label class="segmented-option">
             <input type="radio" name="startDirection" value="right" checked>
             <span>Right</span>
@@ -176,7 +180,7 @@
 
       <fieldset class="field field-group">
         <legend class="field-label">Theme</legend>
-        <div class="segmented segmented-three" role="radiogroup">
+        <div class="segmented segmented-three">
           <label class="segmented-option">
             <input type="radio" name="theme" value="system">
             <span>System</span>
@@ -314,7 +318,7 @@
 <div class="panel tooltip" data-hidden aria-hidden="true">
   <div class="tooltip-number" data-tooltip="number"></div>
   <div class="tooltip-status">
-    <span class="tooltip-dot" data-tooltip="dot"></span>
+    <span class="tooltip-dot"></span>
     <span data-tooltip="status"></span>
   </div>
   <dl class="tooltip-details">

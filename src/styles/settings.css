@@ -50,9 +50,7 @@
   height: 7px;
   margin-top: 2px;
   transform: rotate(-135deg);
-  transition:
-    border-color var(--duration-fast) var(--ease-out),
-    transform var(--duration-base) var(--ease-out);
+  transition: transform var(--duration-base) var(--ease-out);
   width: 7px;
 }
 
@@ -179,14 +177,6 @@
 
 .settings-error[hidden] {
   display: none;
-}
-
-/* Hover states
------------------------------------------------------------------------------ */
-@media (hover: hover) and (pointer: fine) {
-  .settings-toggle:hover .settings-toggle-icon {
-    border-color: var(--color-text);
-  }
 }
 
 /* Touch and responsive

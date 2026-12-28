@@ -103,7 +103,9 @@ export function createView(initialSize) {
   }
 
   function reset() {
+    if (isDefault) return false;
     fit(size, width, height);
+    return true;
   }
 
   function screenToCell(screenX, screenY) {

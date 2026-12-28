@@ -1,5 +1,5 @@
 import { DETAIL_MIN_CELL } from '../config.js';
-import { drawDetail } from './draw-detail.js';
+import { drawDetail, resetDigitWidthCache } from './draw-detail.js';
 import { drawOverview } from './draw-overview.js';
 
 export function createRenderer(canvas, view, layout, getSettings, getTheme) {
@@ -82,6 +82,13 @@ export function createRenderer(canvas, view, layout, getSettings, getTheme) {
   }
 
   listenDprChange();
+
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(() => {
+      resetDigitWidthCache();
+      requestRender();
+    });
+  }
 
   // Initial sizing
   dpr = window.devicePixelRatio || 1;

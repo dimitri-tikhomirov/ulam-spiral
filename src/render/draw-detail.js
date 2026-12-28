@@ -1,6 +1,6 @@
 import { CIRCLE_SCALE } from '../config.js';
 import { numberAt } from '../math/spiral.js';
-import { relativeLuminance } from './theme.js';
+import { contrastRatio, relativeLuminance } from './theme.js';
 
 const MIN_COVER_RADIUS = 0.35;
 
@@ -8,18 +8,16 @@ let cachedFontFamily = '';
 let cachedDigitWidth = 0.6;
 let coverCountsBuffer = new Uint8Array(0);
 
+export function resetDigitWidthCache() {
+  cachedFontFamily = '';
+}
+
 function getCoverCounts(length) {
   if (coverCountsBuffer.length < length) {
     coverCountsBuffer = new Uint8Array(length);
   }
   coverCountsBuffer.fill(0, 0, length);
   return coverCountsBuffer;
-}
-
-function contrastRatio(lumA, lumB) {
-  const lighter = Math.max(lumA, lumB);
-  const darker = Math.min(lumA, lumB);
-  return (lighter + 0.05) / (darker + 0.05);
 }
 
 function shouldUseOnAccent(count, opacity, theme) {

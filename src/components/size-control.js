@@ -13,6 +13,10 @@ export function initSizeControl(root, store) {
   }
 
   function commitNumberInput() {
+    if (numberInput.value.trim() === '') {
+      syncUI(store.get().size);
+      return;
+    }
     const nextSize = normalizeSize(numberInput.value);
     syncUI(nextSize);
     store.set({ size: nextSize });
