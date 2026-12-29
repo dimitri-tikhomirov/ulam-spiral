@@ -2,6 +2,10 @@ import { CIRCLE_SCALE } from '../config.js';
 import { countDivisors, isPrime } from '../math/primes.js';
 import { numberAt } from '../math/spiral.js';
 
+// For even bitmapScale, cell centers fall between 4 pixels (dist = sqrt(0.5)).
+// splatCircle reaches 0 coverage at r <= 0.207 and overtakes pi * r^2 near 0.26.
+const EVEN_SUBPIXEL_MAX_RADIUS = 0.26;
+
 export function createLayout() {
   let size = 0;
   let bitmapScale = 1;
@@ -11,6 +15,14 @@ export function createLayout() {
   let values = new Uint16Array(0);
   let maxValue = 1;
   let alphaBuffer = new Float32Array(0);
+  let currentBitmapSize = 0;
+  let bitmapDirty = true;
+
+  let lastAccentR = -1;
+  let lastAccentG = -1;
+  let lastAccentB = -1;
+  let lastOpacity = -1;
+  let lastCircleSize = -1;
 
   const bitmap = document.createElement('canvas');
   const bitmapCtx = bitmap.getContext('2d');
@@ -52,10 +64,26 @@ export function createLayout() {
     }
 
     maxValue = nextMax;
-    const bitmapSize = size * bitmapScale;
-    bitmap.width = bitmapSize;
-    bitmap.height = bitmapSize;
-    imageData = bitmapCtx.createImageData(bitmapSize, bitmapSize);
+    bitmapDirty = true;
+  }
+
+  function invalidateBitmap() {
+    bitmapDirty = true;
+  }
+
+  function ensureBuffers(bitmapSize) {
+    const totalPixels = bitmapSize * bitmapSize;
+    if (currentBitmapSize !== bitmapSize) {
+      currentBitmapSize = bitmapSize;
+      bitmap.width = bitmapSize;
+      bitmap.height = bitmapSize;
+      imageData = bitmapCtx.createImageData(bitmapSize, bitmapSize);
+    }
+    if (alphaBuffer.length !== totalPixels) {
+      alphaBuffer = new Float32Array(totalPixels);
+    } else {
+      alphaBuffer.fill(0);
+    }
   }
 
   function writeImageData(data, accentRgb, totalPixels) {
@@ -74,117 +102,204 @@ export function createLayout() {
     }
   }
 
-  function splatCircle(cx, cy, radius, alpha, bitmapSize) {
+  function createStamp(radius, opacity, bitmapSize) {
+    const oddScale = bitmapScale % 2 === 1;
+    const useSubpixel =
+      radius <= 0.5 && (oddScale || radius <= EVEN_SUBPIXEL_MAX_RADIUS);
+
+    if (useSubpixel) {
+      const halfCell = (bitmapScale - 1) >> 1;
+      const area = Math.min(1, Math.PI * radius * radius);
+
+      if (oddScale) {
+        return {
+          dr: Int16Array.from([halfCell]),
+          dc: Int16Array.from([halfCell]),
+          offsets: Int32Array.from([halfCell * bitmapSize + halfCell]),
+          alpha: Float32Array.from([opacity * area]),
+          rMin: halfCell,
+          rMax: halfCell,
+          cMin: halfCell,
+          cMax: halfCell,
+        };
+      }
+
+      const nextCell = halfCell + 1;
+      const a = (opacity * area) / 4;
+      return {
+        dr: Int16Array.from([halfCell, halfCell, nextCell, nextCell]),
+        dc: Int16Array.from([halfCell, nextCell, halfCell, nextCell]),
+        offsets: Int32Array.from([
+          halfCell * bitmapSize + halfCell,
+          halfCell * bitmapSize + nextCell,
+          nextCell * bitmapSize + halfCell,
+          nextCell * bitmapSize + nextCell,
+        ]),
+        alpha: Float32Array.from([a, a, a, a]),
+        rMin: halfCell,
+        rMax: nextCell,
+        cMin: halfCell,
+        cMax: nextCell,
+      };
+    }
+
     const outer = radius + 0.5;
     const maxDistSq = outer * outer;
-    const rMin = Math.max(0, Math.floor(cy - outer));
-    const rMax = Math.min(bitmapSize - 1, Math.floor(cy + outer));
-    const cMin = Math.max(0, Math.floor(cx - outer));
-    const cMax = Math.min(bitmapSize - 1, Math.floor(cx + outer));
+    const cx = 0.5 * bitmapScale;
+    const cy = 0.5 * bitmapScale;
+    const loopRMin = Math.floor(cy - outer);
+    const loopRMax = Math.floor(cy + outer);
+    const loopCMin = Math.floor(cx - outer);
+    const loopCMax = Math.floor(cx + outer);
 
-    for (let rr = rMin; rr <= rMax; rr += 1) {
+    const drs = [];
+    const dcs = [];
+    const offsets = [];
+    const alphas = [];
+    let rMin = Infinity;
+    let rMax = -Infinity;
+    let cMin = Infinity;
+    let cMax = -Infinity;
+
+    for (let rr = loopRMin; rr <= loopRMax; rr += 1) {
       const dy = rr + 0.5 - cy;
       const dySq = dy * dy;
-      const destRow = rr * bitmapSize;
+      const rowOffset = rr * bitmapSize;
 
-      for (let cc = cMin; cc <= cMax; cc += 1) {
+      for (let cc = loopCMin; cc <= loopCMax; cc += 1) {
         const dx = cc + 0.5 - cx;
         const distSq = dx * dx + dySq;
         if (distSq >= maxDistSq) continue;
 
         const coverage = Math.min(1, outer - Math.sqrt(distSq));
-        const c = alpha * coverage;
-        const idx = destRow + cc;
-        alphaBuffer[idx] += (1 - alphaBuffer[idx]) * c;
+        drs.push(rr);
+        dcs.push(cc);
+        offsets.push(rowOffset + cc);
+        alphas.push(opacity * coverage);
+
+        if (rr < rMin) rMin = rr;
+        if (rr > rMax) rMax = rr;
+        if (cc < cMin) cMin = cc;
+        if (cc > cMax) cMax = cc;
       }
+    }
+
+    return {
+      dr: Int16Array.from(drs),
+      dc: Int16Array.from(dcs),
+      offsets: Int32Array.from(offsets),
+      alpha: Float32Array.from(alphas),
+      rMin,
+      rMax,
+      cMin,
+      cMax,
+    };
+  }
+
+  function applyStamp(stamp, baseRow, baseCol, bitmapSize) {
+    const { offsets, alpha } = stamp;
+    const len = offsets.length;
+    if (len === 0) return;
+
+    if (
+      baseRow + stamp.rMin >= 0 &&
+      baseRow + stamp.rMax < bitmapSize &&
+      baseCol + stamp.cMin >= 0 &&
+      baseCol + stamp.cMax < bitmapSize
+    ) {
+      const base = baseRow * bitmapSize + baseCol;
+      for (let i = 0; i < len; i += 1) {
+        const idx = base + offsets[i];
+        alphaBuffer[idx] += (1 - alphaBuffer[idx]) * alpha[i];
+      }
+      return;
+    }
+
+    const { dr, dc } = stamp;
+    for (let i = 0; i < len; i += 1) {
+      const rr = baseRow + dr[i];
+      const cc = baseCol + dc[i];
+      if (rr < 0 || rr >= bitmapSize || cc < 0 || cc >= bitmapSize) continue;
+      const idx = rr * bitmapSize + cc;
+      alphaBuffer[idx] += (1 - alphaBuffer[idx]) * alpha[i];
     }
   }
 
-  function recolorPrimes(data, accentRgb) {
+  function rasterizePrimes(accentRgb) {
     const bitmapSize = size * bitmapScale;
     const totalPixels = bitmapSize * bitmapSize;
-    if (alphaBuffer.length !== totalPixels) {
-      alphaBuffer = new Float32Array(totalPixels);
-    } else {
-      alphaBuffer.fill(0);
-    }
+    ensureBuffers(bitmapSize);
 
     const radius = 0.5 * bitmapScale * CIRCLE_SCALE;
-    const singlePixel = radius <= 0.5 && bitmapScale % 2 === 1;
-    const halfCell = (bitmapScale - 1) >> 1;
+    const stamp = createStamp(radius, 1, bitmapSize);
 
     for (let row = 0; row < size; row += 1) {
       const rowStart = row * size;
-      const cy = (row + 0.5) * bitmapScale;
+      const baseRow = row * bitmapScale;
 
       for (let col = 0; col < size; col += 1) {
         if (values[rowStart + col] !== 1) continue;
-
-        if (singlePixel) {
-          const idx =
-            (row * bitmapScale + halfCell) * bitmapSize +
-            (col * bitmapScale + halfCell);
-          const c = Math.min(1, Math.PI * radius * radius);
-          alphaBuffer[idx] += (1 - alphaBuffer[idx]) * c;
-        } else {
-          const cx = (col + 0.5) * bitmapScale;
-          splatCircle(cx, cy, radius, 1, bitmapSize);
-        }
+        applyStamp(stamp, baseRow, col * bitmapScale, bitmapSize);
       }
     }
 
-    writeImageData(data, accentRgb, totalPixels);
+    writeImageData(imageData.data, accentRgb, totalPixels);
+    bitmapCtx.putImageData(imageData, 0, 0);
   }
 
-  function recolorDivisors(data, accentRgb, opacity, circleSize) {
+  function rasterizeDivisors(accentRgb, opacity, circleSize) {
     const bitmapSize = size * bitmapScale;
     const totalPixels = bitmapSize * bitmapSize;
-    if (alphaBuffer.length !== totalPixels) {
-      alphaBuffer = new Float32Array(totalPixels);
-    } else {
-      alphaBuffer.fill(0);
-    }
+    ensureBuffers(bitmapSize);
 
     const radiusUnit = circleSize * bitmapScale * CIRCLE_SCALE;
-    const oddScale = bitmapScale % 2 === 1;
-    const halfCell = (bitmapScale - 1) >> 1;
+    const stamps = new Array(maxValue + 1);
 
     for (let row = 0; row < size; row += 1) {
       const rowStart = row * size;
-      const cy = (row + 0.5) * bitmapScale;
+      const baseRow = row * bitmapScale;
 
       for (let col = 0; col < size; col += 1) {
         const d = values[rowStart + col];
         if (d === 0) continue;
 
-        const radius = d * radiusUnit;
-        if (radius <= 0.5 && oddScale) {
-          const idx =
-            (row * bitmapScale + halfCell) * bitmapSize +
-            (col * bitmapScale + halfCell);
-          const c = opacity * Math.min(1, Math.PI * radius * radius);
-          alphaBuffer[idx] += (1 - alphaBuffer[idx]) * c;
-          continue;
+        let stamp = stamps[d];
+        if (!stamp) {
+          stamp = createStamp(d * radiusUnit, opacity, bitmapSize);
+          stamps[d] = stamp;
         }
-
-        const cx = (col + 0.5) * bitmapScale;
-        splatCircle(cx, cy, radius, opacity, bitmapSize);
+        applyStamp(stamp, baseRow, col * bitmapScale, bitmapSize);
       }
     }
 
-    writeImageData(data, accentRgb, totalPixels);
+    writeImageData(imageData.data, accentRgb, totalPixels);
+    bitmapCtx.putImageData(imageData, 0, 0);
   }
 
-  function recolor(accentRgb, opacity, circleSize) {
-    if (!imageData) return;
+  function getBitmap(accentRgb, opacity, circleSize) {
+    const colorChanged =
+      accentRgb.r !== lastAccentR ||
+      accentRgb.g !== lastAccentG ||
+      accentRgb.b !== lastAccentB;
+    const divisorChanged =
+      circleMode === 'divisors' &&
+      (opacity !== lastOpacity || circleSize !== lastCircleSize);
 
-    if (circleMode === 'divisors') {
-      recolorDivisors(imageData.data, accentRgb, opacity, circleSize);
-    } else {
-      recolorPrimes(imageData.data, accentRgb);
+    if (bitmapDirty || colorChanged || divisorChanged) {
+      if (circleMode === 'divisors') {
+        rasterizeDivisors(accentRgb, opacity, circleSize);
+      } else {
+        rasterizePrimes(accentRgb);
+      }
+      lastAccentR = accentRgb.r;
+      lastAccentG = accentRgb.g;
+      lastAccentB = accentRgb.b;
+      lastOpacity = opacity;
+      lastCircleSize = circleSize;
+      bitmapDirty = false;
     }
 
-    bitmapCtx.putImageData(imageData, 0, 0);
+    return bitmap;
   }
 
   function getSize() {
@@ -199,13 +314,9 @@ export function createLayout() {
     return maxValue;
   }
 
-  function getBitmap() {
-    return bitmap;
-  }
-
   return {
     buildMask,
-    recolor,
+    invalidateBitmap,
     getSize,
     getValues,
     getMaxValue,

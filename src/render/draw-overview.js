@@ -1,6 +1,10 @@
-export function drawOverview(ctx, dpr, viewState, theme, layout) {
+export function drawOverview(ctx, dpr, viewState, theme, layout, settings) {
   const { size, scale, offsetX, offsetY } = viewState;
-  const bitmap = layout.getBitmap();
+  const bitmap = layout.getBitmap(
+    theme.accentRgb,
+    settings.opacity,
+    settings.circleSize
+  );
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = theme.bg;

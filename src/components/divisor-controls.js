@@ -46,16 +46,48 @@ export function initDivisorControls(root, store) {
     }
   }
 
+  function createScheduler(key) {
+    let rafId = 0;
+    let pendingValue = null;
+
+    function cancel() {
+      if (rafId !== 0) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      pendingValue = null;
+    }
+
+    function schedule(value) {
+      pendingValue = value;
+      if (rafId !== 0) return;
+
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        const next = pendingValue;
+        pendingValue = null;
+        if (next !== null) {
+          store.set({ [key]: next });
+        }
+      });
+    }
+
+    return { cancel, schedule };
+  }
+
+  const opacityScheduler = createScheduler('opacity');
+  const circleSizeScheduler = createScheduler('circleSize');
+
   opacitySlider.addEventListener('input', () => {
     const nextOpacity = normalizeOpacity(opacitySlider.value);
     syncOpacity(nextOpacity);
-    store.set({ opacity: nextOpacity });
+    opacityScheduler.schedule(nextOpacity);
   });
 
   circleSizeSlider.addEventListener('input', () => {
     const nextCircleSize = normalizeCircleSize(circleSizeSlider.value);
     syncCircleSize(nextCircleSize);
-    store.set({ circleSize: nextCircleSize });
+    circleSizeScheduler.schedule(nextCircleSize);
   });
 
   const initialState = store.get();
@@ -65,9 +97,11 @@ export function initDivisorControls(root, store) {
 
   store.subscribe((state, prevState) => {
     if (state.opacity !== prevState.opacity) {
+      opacityScheduler.cancel();
       syncOpacity(state.opacity);
     }
     if (state.circleSize !== prevState.circleSize) {
+      circleSizeScheduler.cancel();
       syncCircleSize(state.circleSize);
     }
     if (state.circleMode !== prevState.circleMode) {

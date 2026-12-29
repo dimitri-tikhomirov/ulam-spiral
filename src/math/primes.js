@@ -4,6 +4,7 @@ const MAX_NUMBER = MAX_SIZE * MAX_SIZE;
 
 // Smallest prime factor for each n <= MAX_NUMBER; 0 means n is prime (for n > 1).
 const spf = new Uint16Array(MAX_NUMBER + 1);
+const primesBySize = new Uint32Array(MAX_SIZE + 1);
 
 function buildSieve() {
   const limit = Math.floor(Math.sqrt(MAX_NUMBER));
@@ -13,6 +14,20 @@ function buildSieve() {
       if (spf[j] === 0) {
         spf[j] = i;
       }
+    }
+  }
+
+  let primeCount = 0;
+  let nextSize = 2;
+  let nextSquare = 4;
+  for (let n = 2; n <= MAX_NUMBER; n += 1) {
+    if (spf[n] === 0) {
+      primeCount += 1;
+    }
+    if (n === nextSquare) {
+      primesBySize[nextSize] = primeCount;
+      nextSize += 1;
+      nextSquare = nextSize * nextSize;
     }
   }
 }
@@ -68,8 +83,14 @@ export function countDivisors(n) {
 
 export function getStats(size) {
   const total = size * size;
-  let primes = 0;
+  if (size >= 0 && size <= MAX_SIZE && Number.isInteger(size)) {
+    return {
+      total,
+      primes: primesBySize[size],
+    };
+  }
 
+  let primes = 0;
   for (let n = 2; n <= total; n += 1) {
     if (spf[n] === 0) {
       primes += 1;

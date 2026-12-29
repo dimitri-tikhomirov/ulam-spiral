@@ -261,9 +261,17 @@ export function initTooltip(root, canvas, view, store, onHoverCell) {
         tappedCell = null;
       }
       hide();
-    } else {
-      refresh();
+      return;
     }
+
+    if (mode === 'hover') {
+      isOverCanvas =
+        document.elementFromPoint(pointerX, pointerY) === canvas;
+      if (!isOverCanvas) {
+        mode = 'none';
+      }
+    }
+    refresh();
   }
 
   return {

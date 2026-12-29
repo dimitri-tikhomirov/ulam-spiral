@@ -5,6 +5,31 @@ export function initSizeControl(root, store) {
   const slider = root.querySelector('#size-slider');
   const numberInput = root.querySelector('[data-size-input]');
 
+  let pendingRaf = 0;
+  let pendingSize = null;
+
+  function cancelPending() {
+    if (pendingRaf !== 0) {
+      cancelAnimationFrame(pendingRaf);
+      pendingRaf = 0;
+    }
+    pendingSize = null;
+  }
+
+  function scheduleSize(nextSize) {
+    pendingSize = nextSize;
+    if (pendingRaf !== 0) return;
+
+    pendingRaf = requestAnimationFrame(() => {
+      pendingRaf = 0;
+      const value = pendingSize;
+      pendingSize = null;
+      if (value !== null) {
+        store.set({ size: value });
+      }
+    });
+  }
+
   function syncUI(size) {
     const percent = ((size - MIN_SIZE) / (MAX_SIZE - MIN_SIZE)) * 100;
     slider.value = String(size);
@@ -13,6 +38,7 @@ export function initSizeControl(root, store) {
   }
 
   function commitNumberInput() {
+    cancelPending();
     if (numberInput.value.trim() === '') {
       syncUI(store.get().size);
       return;
@@ -25,7 +51,7 @@ export function initSizeControl(root, store) {
   slider.addEventListener('input', () => {
     const nextSize = normalizeSize(slider.value);
     syncUI(nextSize);
-    store.set({ size: nextSize });
+    scheduleSize(nextSize);
   });
 
   numberInput.addEventListener('keydown', (event) => {
@@ -42,6 +68,7 @@ export function initSizeControl(root, store) {
 
   store.subscribe((state, prevState) => {
     if (state.size !== prevState.size) {
+      cancelPending();
       syncUI(state.size);
     }
   });

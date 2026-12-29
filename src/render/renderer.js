@@ -2,7 +2,14 @@ import { DETAIL_MIN_CELL } from '../config.js';
 import { drawDetail, resetDigitWidthCache } from './draw-detail.js';
 import { drawOverview } from './draw-overview.js';
 
-export function createRenderer(canvas, view, layout, getSettings, getTheme) {
+export function createRenderer(
+  canvas,
+  view,
+  layout,
+  getSettings,
+  getTheme,
+  onResize
+) {
   const ctx = canvas.getContext('2d');
   let dpr = window.devicePixelRatio || 1;
   let hoveredCell = null;
@@ -33,7 +40,7 @@ export function createRenderer(canvas, view, layout, getSettings, getTheme) {
     const cellDevicePx = viewState.scale * dpr;
 
     if (cellDevicePx < DETAIL_MIN_CELL) {
-      drawOverview(ctx, dpr, viewState, theme, layout);
+      drawOverview(ctx, dpr, viewState, theme, layout, settings);
     } else {
       drawDetail(ctx, dpr, viewState, theme, layout, settings, hoveredCell);
     }
@@ -61,6 +68,9 @@ export function createRenderer(canvas, view, layout, getSettings, getTheme) {
   const resizeObserver = new ResizeObserver(() => {
     syncCanvasSize();
     requestRender();
+    if (onResize) {
+      onResize();
+    }
   });
   resizeObserver.observe(canvas);
 

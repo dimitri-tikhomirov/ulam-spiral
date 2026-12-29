@@ -34,23 +34,25 @@ layout.buildMask(
   initialState.startDirection,
   initialState.circleMode
 );
-layout.recolor(
-  canvasTheme.accentRgb,
-  initialState.opacity,
-  initialState.circleSize
-);
+
+let tooltip = null;
 
 const renderer = createRenderer(
   canvas,
   view,
   layout,
   () => store.get(),
-  () => canvasTheme
+  () => canvasTheme,
+  () => {
+    if (tooltip) {
+      tooltip.refresh();
+    }
+  }
 );
 
 initInfoCard(infoRoot, store);
 
-const tooltip = initTooltip(tooltipRoot, canvas, view, store, (cell) => {
+tooltip = initTooltip(tooltipRoot, canvas, view, store, (cell) => {
   renderer.setHoveredCell(cell);
 });
 
@@ -78,7 +80,7 @@ function refreshTheme(state) {
   syncThemeToken(state.theme);
   syncAccentTokens(state.color);
   canvasTheme = readCanvasTheme();
-  layout.recolor(canvasTheme.accentRgb, state.opacity, state.circleSize);
+  layout.invalidateBitmap();
   renderer.requestRender();
 }
 
@@ -118,13 +120,12 @@ store.subscribe((state, prevState) => {
       state.startDirection,
       state.circleMode
     );
-    layout.recolor(canvasTheme.accentRgb, state.opacity, state.circleSize);
   } else if (
     themeChanged ||
     colorChanged ||
     (divisorStyleChanged && state.circleMode === 'divisors')
   ) {
-    layout.recolor(canvasTheme.accentRgb, state.opacity, state.circleSize);
+    layout.invalidateBitmap();
   }
 
   if (sizeChanged) {
