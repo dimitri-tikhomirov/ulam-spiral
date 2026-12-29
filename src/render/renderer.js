@@ -1,4 +1,4 @@
-import { DETAIL_MIN_CELL } from '../config.js';
+import { DETAIL_MIN_CELL, HOVER_RING_MIN_CELL } from '../config.js';
 import { drawDetail, resetDigitWidthCache } from './draw-detail.js';
 import { drawOverview } from './draw-overview.js';
 
@@ -51,6 +51,11 @@ export function createRenderer(
     rafId = requestAnimationFrame(renderNow);
   }
 
+  function isHoverRingVisible() {
+    const { scale } = view.getState();
+    return scale * dpr >= DETAIL_MIN_CELL && scale >= HOVER_RING_MIN_CELL;
+  }
+
   function setHoveredCell(cell) {
     const same =
       (cell === null && hoveredCell === null) ||
@@ -62,7 +67,9 @@ export function createRenderer(
     if (same) return;
 
     hoveredCell = cell;
-    requestRender();
+    if (isHoverRingVisible()) {
+      requestRender();
+    }
   }
 
   const resizeObserver = new ResizeObserver(() => {

@@ -24,8 +24,16 @@ export function initColorControl(root, store) {
       lastCustomColor = state.color;
       hasChosenCustom = true;
       customSwatch.dataset.checked = '';
+      picker.setAttribute(
+        'aria-label',
+        `Custom color, ${state.color}, selected`
+      );
     } else {
       delete customSwatch.dataset.checked;
+      picker.setAttribute(
+        'aria-label',
+        hasChosenCustom ? `Custom color, ${lastCustomColor}` : 'Custom color'
+      );
     }
 
     picker.value = lastCustomColor;

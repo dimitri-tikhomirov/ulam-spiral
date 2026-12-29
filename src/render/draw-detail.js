@@ -1,4 +1,4 @@
-import { CIRCLE_SCALE } from '../config.js';
+import { CIRCLE_SCALE, HOVER_RING_MIN_CELL } from '../config.js';
 import { numberAt } from '../math/spiral.js';
 import { contrastRatio, relativeLuminance } from './theme.js';
 
@@ -331,7 +331,7 @@ export function drawDetail(
   }
 
   // Hover ring
-  if (hoveredCell && scale >= 6) {
+  if (hoveredCell && scale >= HOVER_RING_MIN_CELL) {
     const { col, row } = hoveredCell;
     if (col >= -half && col <= half && row >= -half && row <= half) {
       const left = offsetX + (col - 0.5) * scale;
