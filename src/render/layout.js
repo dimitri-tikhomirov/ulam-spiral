@@ -5,6 +5,8 @@ import { numberAt } from '../math/spiral.js';
 // For even bitmapScale, cell centers fall between 4 pixels (dist = sqrt(0.5)).
 // splatCircle reaches 0 coverage at r <= 0.207 and overtakes pi * r^2 near 0.26.
 const EVEN_SUBPIXEL_MAX_RADIUS = 0.26;
+const IS_LITTLE_ENDIAN =
+  new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
 
 export function createLayout() {
   let size = 0;
@@ -27,6 +29,7 @@ export function createLayout() {
   const bitmap = document.createElement('canvas');
   const bitmapCtx = bitmap.getContext('2d');
   let imageData = null;
+  let imageData32 = null;
 
   function buildMask(
     nextSize,
@@ -78,6 +81,7 @@ export function createLayout() {
       bitmap.width = bitmapSize;
       bitmap.height = bitmapSize;
       imageData = bitmapCtx.createImageData(bitmapSize, bitmapSize);
+      imageData32 = new Uint32Array(imageData.data.buffer);
     }
     if (alphaBuffer.length !== totalPixels) {
       alphaBuffer = new Float32Array(totalPixels);
@@ -86,16 +90,36 @@ export function createLayout() {
     }
   }
 
-  function writeImageData(data, accentRgb, totalPixels) {
+  function writeImageData(accentRgb, totalPixels) {
     const { r, g, b } = accentRgb;
+    if (IS_LITTLE_ENDIAN) {
+      const bgr = (b << 16) | (g << 8) | r;
+      for (let i = 0; i < totalPixels; i += 1) {
+        const v = alphaBuffer[i];
+        if (v > 0) {
+          const a = (v * 255 + 0.5) | 0;
+          imageData32[i] = a > 0 ? ((a << 24) | bgr) >>> 0 : 0;
+        } else {
+          imageData32[i] = 0;
+        }
+      }
+      return;
+    }
+
+    const data = imageData.data;
     for (let i = 0; i < totalPixels; i += 1) {
       const offset = i * 4;
-      const a = Math.round(alphaBuffer[i] * 255);
-      if (a > 0) {
-        data[offset] = r;
-        data[offset + 1] = g;
-        data[offset + 2] = b;
-        data[offset + 3] = a;
+      const v = alphaBuffer[i];
+      if (v > 0) {
+        const a = (v * 255 + 0.5) | 0;
+        if (a > 0) {
+          data[offset] = r;
+          data[offset + 1] = g;
+          data[offset + 2] = b;
+          data[offset + 3] = a;
+        } else {
+          data[offset + 3] = 0;
+        }
       } else {
         data[offset + 3] = 0;
       }
@@ -243,7 +267,7 @@ export function createLayout() {
       }
     }
 
-    writeImageData(imageData.data, accentRgb, totalPixels);
+    writeImageData(accentRgb, totalPixels);
     bitmapCtx.putImageData(imageData, 0, 0);
   }
 
@@ -272,7 +296,7 @@ export function createLayout() {
       }
     }
 
-    writeImageData(imageData.data, accentRgb, totalPixels);
+    writeImageData(accentRgb, totalPixels);
     bitmapCtx.putImageData(imageData, 0, 0);
   }
 
@@ -284,8 +308,9 @@ export function createLayout() {
     const divisorChanged =
       circleMode === 'divisors' &&
       (opacity !== lastOpacity || circleSize !== lastCircleSize);
+    const alphaChanged = bitmapDirty || divisorChanged;
 
-    if (bitmapDirty || colorChanged || divisorChanged) {
+    if (alphaChanged) {
       if (circleMode === 'divisors') {
         rasterizeDivisors(accentRgb, opacity, circleSize);
       } else {
@@ -297,6 +322,12 @@ export function createLayout() {
       lastOpacity = opacity;
       lastCircleSize = circleSize;
       bitmapDirty = false;
+    } else if (colorChanged) {
+      writeImageData(accentRgb, currentBitmapSize * currentBitmapSize);
+      bitmapCtx.putImageData(imageData, 0, 0);
+      lastAccentR = accentRgb.r;
+      lastAccentG = accentRgb.g;
+      lastAccentB = accentRgb.b;
     }
 
     return bitmap;

@@ -6,6 +6,9 @@ const MAX_NUMBER = MAX_SIZE * MAX_SIZE;
 const spf = new Uint16Array(MAX_NUMBER + 1);
 const primesBySize = new Uint32Array(MAX_SIZE + 1);
 
+// Precomputed divisor count for each n <= MAX_NUMBER.
+const divisorCounts = new Uint16Array(MAX_NUMBER + 1);
+
 function buildSieve() {
   const limit = Math.floor(Math.sqrt(MAX_NUMBER));
   for (let i = 2; i <= limit; i += 1) {
@@ -17,12 +20,23 @@ function buildSieve() {
     }
   }
 
+  divisorCounts[1] = 1;
   let primeCount = 0;
   let nextSize = 2;
   let nextSquare = 4;
   for (let n = 2; n <= MAX_NUMBER; n += 1) {
-    if (spf[n] === 0) {
+    const p = spf[n];
+    if (p === 0) {
+      divisorCounts[n] = 2;
       primeCount += 1;
+    } else {
+      let q = n / p;
+      let exponent = 1;
+      while (q % p === 0) {
+        q /= p;
+        exponent += 1;
+      }
+      divisorCounts[n] = divisorCounts[q] * (exponent + 1);
     }
     if (n === nextSquare) {
       primesBySize[nextSize] = primeCount;
@@ -60,25 +74,8 @@ export function factorize(n) {
 }
 
 export function countDivisors(n) {
-  if (n <= 0) return 0;
-  if (n === 1) return 1;
-
-  let value = n;
-  let divisors = 1;
-
-  while (value > 1) {
-    const prime = spf[value] === 0 ? value : spf[value];
-    let exponent = 0;
-
-    while (value % prime === 0) {
-      value /= prime;
-      exponent += 1;
-    }
-
-    divisors *= exponent + 1;
-  }
-
-  return divisors;
+  if (n <= 0 || n > MAX_NUMBER) return 0;
+  return divisorCounts[n];
 }
 
 export function getStats(size) {

@@ -1,4 +1,4 @@
-import { CIRCLE_SCALE, HOVER_RING_MIN_CELL } from '../config.js';
+import { CIRCLE_SCALE } from '../config.js';
 import { numberAt } from '../math/spiral.js';
 import { contrastRatio, relativeLuminance } from './theme.js';
 
@@ -67,8 +67,7 @@ export function drawDetail(
   viewState,
   theme,
   layout,
-  settings,
-  hoveredCell
+  settings
 ) {
   const { size, width, height, scale, offsetX, offsetY } = viewState;
   const {
@@ -193,51 +192,89 @@ export function drawDetail(
   if (circleMode === 'divisors') {
     const radiusCellsUnit = circleSize * CIRCLE_SCALE;
     const radiusUnit = radiusCellsUnit * scale;
-    const pad = Math.ceil(maxValue * radiusCellsUnit);
-    const drawColStart = Math.max(-half, colStart - pad);
-    const drawColEnd = Math.min(half, colEnd + pad);
-    const drawRowStart = Math.max(-half, rowStart - pad);
-    const drawRowEnd = Math.min(half, rowEnd + pad);
+    // Leave 0.5 device px per circle so adjacent AA fringes never overlap.
+    const smallMaxRadiusPx = 0.5 * scale - 0.5 / dpr;
+    const smallMaxD = Math.max(0, Math.floor(smallMaxRadiusPx / radiusUnit));
+    const minCoverD = Math.ceil(MIN_COVER_RADIUS / radiusCellsUnit);
 
     ctx.fillStyle = theme.accent;
     ctx.globalAlpha = opacity;
 
-    for (let row = drawRowStart; row <= drawRowEnd; row += 1) {
-      const cy = offsetY + row * scale;
-      const rowOffset = (row + half) * size + half;
+    // Pass 1: non-overlapping small circles batched into a single path.
+    // Source-over blending of identical color and opacity is commutative,
+    // so drawing all small circles before larger ones is pixel-exact.
+    if (smallMaxD >= 1) {
+      ctx.beginPath();
+      for (let row = rowStart; row <= rowEnd; row += 1) {
+        const cy = offsetY + row * scale;
+        const rowOffset = (row + half) * size + half;
+        const coverRowOffset = (row - rowStart) * visCols - colStart;
 
-      for (let col = drawColStart; col <= drawColEnd; col += 1) {
-        const d = values[rowOffset + col];
-        if (d === 0) continue;
+        for (let col = colStart; col <= colEnd; col += 1) {
+          const d = values[rowOffset + col];
+          if (d === 0 || d > smallMaxD) continue;
 
-        const cx = offsetX + col * scale;
-        const radius = d * radiusUnit;
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.fill();
+          const cx = offsetX + col * scale;
+          const radius = d * radiusUnit;
+          ctx.moveTo(cx + radius, cy);
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
 
-        if (!coverCounts) continue;
-        const radiusCells = d * radiusCellsUnit;
-        if (radiusCells < MIN_COVER_RADIUS) continue;
+          if (coverCounts && d >= minCoverD) {
+            const idx = coverRowOffset + col;
+            if (coverCounts[idx] < 255) {
+              coverCounts[idx] += 1;
+            }
+          }
+        }
+      }
+      ctx.fill();
+    }
 
-        const rSq = radiusCells * radiusCells;
-        const rFloor = Math.floor(radiusCells);
-        const targetRowStart = Math.max(rowStart, row - rFloor);
-        const targetRowEnd = Math.min(rowEnd, row + rFloor);
-        const targetColStart = Math.max(colStart, col - rFloor);
-        const targetColEnd = Math.min(colEnd, col + rFloor);
+    // Pass 2: larger circles that can overlap adjacent cells.
+    if (maxValue > smallMaxD) {
+      const pad = Math.ceil(maxValue * radiusCellsUnit);
+      const drawColStart = Math.max(-half, colStart - pad);
+      const drawColEnd = Math.min(half, colEnd + pad);
+      const drawRowStart = Math.max(-half, rowStart - pad);
+      const drawRowEnd = Math.min(half, rowEnd + pad);
 
-        for (let tr = targetRowStart; tr <= targetRowEnd; tr += 1) {
-          const dy = tr - row;
-          const dySq = dy * dy;
-          const coverRowOffset = (tr - rowStart) * visCols - colStart;
+      for (let row = drawRowStart; row <= drawRowEnd; row += 1) {
+        const cy = offsetY + row * scale;
+        const rowOffset = (row + half) * size + half;
 
-          for (let tc = targetColStart; tc <= targetColEnd; tc += 1) {
-            const dx = tc - col;
-            if (dx * dx + dySq <= rSq) {
-              const idx = coverRowOffset + tc;
-              if (coverCounts[idx] < 255) {
-                coverCounts[idx] += 1;
+        for (let col = drawColStart; col <= drawColEnd; col += 1) {
+          const d = values[rowOffset + col];
+          if (d <= smallMaxD) continue;
+
+          const cx = offsetX + col * scale;
+          const radius = d * radiusUnit;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (!coverCounts) continue;
+          const radiusCells = d * radiusCellsUnit;
+          if (radiusCells < MIN_COVER_RADIUS) continue;
+
+          const rSq = radiusCells * radiusCells;
+          const rFloor = Math.floor(radiusCells);
+          const targetRowStart = Math.max(rowStart, row - rFloor);
+          const targetRowEnd = Math.min(rowEnd, row + rFloor);
+          const targetColStart = Math.max(colStart, col - rFloor);
+          const targetColEnd = Math.min(colEnd, col + rFloor);
+
+          for (let tr = targetRowStart; tr <= targetRowEnd; tr += 1) {
+            const dy = tr - row;
+            const dySq = dy * dy;
+            const coverRowOffset = (tr - rowStart) * visCols - colStart;
+
+            for (let tc = targetColStart; tc <= targetColEnd; tc += 1) {
+              const dx = tc - col;
+              if (dx * dx + dySq <= rSq) {
+                const idx = coverRowOffset + tc;
+                if (coverCounts[idx] < 255) {
+                  coverCounts[idx] += 1;
+                }
               }
             }
           }
@@ -328,28 +365,5 @@ export function drawDetail(
     }
 
     ctx.globalAlpha = 1;
-  }
-
-  // Hover ring
-  if (hoveredCell && scale >= HOVER_RING_MIN_CELL) {
-    const { col, row } = hoveredCell;
-    if (col >= -half && col <= half && row >= -half && row <= half) {
-      const left = offsetX + (col - 0.5) * scale;
-      const top = offsetY + (row - 0.5) * scale;
-      const strokeWidth = scale >= 24 ? 2 : 1.5;
-      const inset = strokeWidth / 2;
-
-      ctx.save();
-      ctx.strokeStyle = theme.text;
-      ctx.globalAlpha = 0.65;
-      ctx.lineWidth = strokeWidth;
-      ctx.strokeRect(
-        left + inset,
-        top + inset,
-        scale - strokeWidth,
-        scale - strokeWidth
-      );
-      ctx.restore();
-    }
   }
 }

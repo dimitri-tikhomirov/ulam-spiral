@@ -17,6 +17,7 @@ import { createStore } from './state/store.js';
 const store = createStore(defaultSettings);
 
 const canvas = document.querySelector('.spiral');
+const overlayCanvas = document.querySelector('.spiral-overlay');
 const infoRoot = document.querySelector('.info');
 const settingsRoot = document.querySelector('.settings');
 const tooltipRoot = document.querySelector('.tooltip');
@@ -39,6 +40,7 @@ let tooltip = null;
 
 const renderer = createRenderer(
   canvas,
+  overlayCanvas,
   view,
   layout,
   () => store.get(),
@@ -80,7 +82,6 @@ function refreshTheme(state) {
   syncThemeToken(state.theme);
   syncAccentTokens(state.color);
   canvasTheme = readCanvasTheme();
-  layout.invalidateBitmap();
   renderer.requestRender();
 }
 
@@ -98,9 +99,6 @@ store.subscribe((state, prevState) => {
   const circleModeChanged = state.circleMode !== prevState.circleMode;
   const themeChanged = state.theme !== prevState.theme;
   const colorChanged = state.color !== prevState.color;
-  const divisorStyleChanged =
-    state.opacity !== prevState.opacity ||
-    state.circleSize !== prevState.circleSize;
 
   if (themeChanged || colorChanged) {
     syncThemeToken(state.theme);
@@ -120,12 +118,6 @@ store.subscribe((state, prevState) => {
       state.startDirection,
       state.circleMode
     );
-  } else if (
-    themeChanged ||
-    colorChanged ||
-    (divisorStyleChanged && state.circleMode === 'divisors')
-  ) {
-    layout.invalidateBitmap();
   }
 
   if (sizeChanged) {
