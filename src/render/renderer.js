@@ -1,5 +1,9 @@
 import { DETAIL_MIN_CELL, HOVER_RING_MIN_CELL } from '../config.js';
-import { drawDetail, resetDigitWidthCache } from './draw-detail.js';
+import {
+  drawDetail,
+  invalidateDetailCache,
+  resetDigitWidthCache,
+} from './draw-detail.js';
 import { drawOverview } from './draw-overview.js';
 
 export function createRenderer(
@@ -77,6 +81,7 @@ export function createRenderer(
     const cellDevicePx = viewState.scale * dpr;
 
     if (cellDevicePx < DETAIL_MIN_CELL) {
+      invalidateDetailCache();
       drawOverview(ctx, dpr, viewState, theme, layout, settings);
     } else {
       drawDetail(ctx, dpr, viewState, theme, layout, settings);
