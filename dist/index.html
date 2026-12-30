@@ -7,8 +7,13 @@
   name="description"
   content="Interactive Ulam spiral viewer for exploring prime numbers and divisor counts with pan, zoom, and customizable layout."
 >
+<meta name="theme-color" content="#15181e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ulam spiral">
 <title>Ulam spiral</title>
+<link rel="icon" type="image/png" sizes="48x48" href="./favicon-48x48.png">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link
   rel="preload"
   href="./source-sans-3.woff2"
@@ -18,7 +23,7 @@
 >
   <script type="module" crossorigin src="./assets/index-BPGnp9EQ.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-BTKiU_vT.css">
-</head>
+<link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js"></script></head>
 
 <body>
 <canvas class="spiral" role="img" aria-label="Ulam spiral"></canvas>
