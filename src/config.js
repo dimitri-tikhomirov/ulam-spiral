@@ -2,6 +2,10 @@ export const MIN_SIZE = 11;
 export const MAX_SIZE = 1001;
 export const DEFAULT_SIZE = 317;
 
+export const DEFAULT_EXPORT_SIZE = 2160;
+export const MIN_EXPORT_SIZE = 1;
+export const MAX_EXPORT_SIZE = 9999;
+
 export const MAX_FIT_CELL = 48;
 export const MAX_CELL = 96;
 export const MIN_GRID_PX = 32;

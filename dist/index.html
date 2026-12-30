@@ -21,8 +21,8 @@
   type="font/woff2"
   crossorigin
 >
-  <script type="module" crossorigin src="./assets/index-BPGnp9EQ.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BTKiU_vT.css">
+  <script type="module" crossorigin src="./assets/index--Sc5Mj16.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Cq6mGgAJ.css">
 <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js"></script></head>
 
 <body>
@@ -281,6 +281,50 @@
 
     <section class="settings-section">
       <h2 class="settings-section-title">Actions</h2>
+
+      <div class="field">
+        <div class="field-header">
+          <label class="field-label" for="export-width">Export image</label>
+        </div>
+        <div class="export-row">
+          <div class="export-dims">
+            <input
+              id="export-width"
+              class="input export-input"
+              type="number"
+              autocomplete="off"
+              inputmode="numeric"
+              min="1"
+              max="9999"
+              step="1"
+              value="2160"
+              aria-label="Export width in pixels"
+              aria-describedby="export-hint"
+              data-export-width
+            >
+            <span class="export-separator" aria-hidden="true">×</span>
+            <input
+              class="input export-input"
+              type="number"
+              autocomplete="off"
+              inputmode="numeric"
+              min="1"
+              max="9999"
+              step="1"
+              value="2160"
+              aria-label="Export height in pixels"
+              aria-describedby="export-hint"
+              data-export-height
+            >
+          </div>
+          <button
+            class="button export-button"
+            type="button"
+            data-action="export-image"
+          >Download</button>
+        </div>
+        <p id="export-hint" class="field-hint">Non-square sizes are cropped for wallpapers</p>
+      </div>
 
       <div class="settings-actions">
         <button

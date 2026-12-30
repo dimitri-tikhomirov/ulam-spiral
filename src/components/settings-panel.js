@@ -6,12 +6,20 @@ import {
 } from '../state/settings.js';
 import { initColorControl } from './color-control.js';
 import { initDivisorControls } from './divisor-controls.js';
+import { initExportControl } from './export-control.js';
 import { initSizeControl } from './size-control.js';
 
 const SETTINGS_FILENAME = 'ulam-spiral-settings.json';
 const MAX_SETTINGS_FILE_BYTES = 100 * 1024;
 
-export function initSettingsPanel(root, store, view, onResetView) {
+export function initSettingsPanel(
+  root,
+  store,
+  view,
+  layout,
+  getTheme,
+  onResetView
+) {
   initSizeControl(root, store);
   const colorControl = initColorControl(root, store);
   initDivisorControls(root, store);
@@ -52,6 +60,8 @@ export function initSettingsPanel(root, store, view, onResetView) {
     errorEl.textContent = message;
     errorEl.hidden = false;
   }
+
+  initExportControl(root, store, layout, getTheme, setError);
 
   function syncUI(state) {
     for (const radio of rotationRadios) {

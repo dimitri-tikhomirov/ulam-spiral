@@ -96,7 +96,7 @@ function makeCacheKey(dpr, widthPx, heightPx, viewState, theme, settings) {
   ].join('|');
 }
 
-function renderRegion(
+export function renderDetailRegion(
   ctx,
   dpr,
   viewState,
@@ -481,7 +481,7 @@ export function drawDetail(ctx, dpr, viewState, theme, layout, settings) {
       let remY1 = heightPx;
 
       if (shiftY > 0) {
-        renderRegion(
+        renderDetailRegion(
           ctx,
           dpr,
           viewState,
@@ -496,7 +496,7 @@ export function drawDetail(ctx, dpr, viewState, theme, layout, settings) {
         remY0 = shiftY;
       } else if (shiftY < 0) {
         const y0 = heightPx + shiftY;
-        renderRegion(
+        renderDetailRegion(
           ctx,
           dpr,
           viewState,
@@ -512,7 +512,7 @@ export function drawDetail(ctx, dpr, viewState, theme, layout, settings) {
       }
 
       if (shiftX > 0) {
-        renderRegion(
+        renderDetailRegion(
           ctx,
           dpr,
           viewState,
@@ -525,7 +525,7 @@ export function drawDetail(ctx, dpr, viewState, theme, layout, settings) {
           remY1
         );
       } else if (shiftX < 0) {
-        renderRegion(
+        renderDetailRegion(
           ctx,
           dpr,
           viewState,
@@ -548,7 +548,7 @@ export function drawDetail(ctx, dpr, viewState, theme, layout, settings) {
   }
 
   // Full redraw and cache update
-  renderRegion(ctx, dpr, viewState, theme, layout, settings, 0, 0, widthPx, heightPx);
+  renderDetailRegion(ctx, dpr, viewState, theme, layout, settings, 0, 0, widthPx, heightPx);
 
   if (cacheCanvas.width !== widthPx || cacheCanvas.height !== heightPx) {
     cacheCanvas.width = widthPx;

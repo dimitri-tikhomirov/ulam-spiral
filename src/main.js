@@ -58,7 +58,7 @@ tooltip = initTooltip(tooltipRoot, canvas, view, store, (cell) => {
   renderer.setHoveredCell(cell);
 });
 
-initSettingsPanel(settingsRoot, store, view, () => {
+initSettingsPanel(settingsRoot, store, view, layout, () => canvasTheme, () => {
   renderer.requestRender();
   tooltip.refresh();
 });

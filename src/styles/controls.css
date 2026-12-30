@@ -62,10 +62,10 @@
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   height: var(--control-height);
-  padding: 0 var(--space-2);
+  padding: 0 6px;
   text-align: right;
   transition: border-color var(--duration-fast) var(--ease-out);
-  width: 4.5rem;
+  width: 3.5rem;
 }
 
 .input::-webkit-inner-spin-button,
