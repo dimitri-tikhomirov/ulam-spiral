@@ -97,7 +97,7 @@ export function initExportControl(root, store, layout, getTheme, setError) {
     } finally {
       exporting = false;
       downloadButton.disabled = false;
-      downloadButton.textContent = 'Download';
+      downloadButton.textContent = 'Export image';
     }
   });
 

@@ -21,7 +21,7 @@
   type="font/woff2"
   crossorigin
 >
-  <script type="module" crossorigin src="./assets/index--Sc5Mj16.js"></script>
+  <script type="module" crossorigin src="./assets/index-CXUEWenQ.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-Cq6mGgAJ.css">
 <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js"></script></head>
 
@@ -283,10 +283,12 @@
       <h2 class="settings-section-title">Actions</h2>
 
       <div class="field">
-        <div class="field-header">
-          <label class="field-label" for="export-width">Export image</label>
-        </div>
         <div class="export-row">
+          <button
+            class="button export-button"
+            type="button"
+            data-action="export-image"
+          >Export image</button>
           <div class="export-dims">
             <input
               id="export-width"
@@ -317,11 +319,6 @@
               data-export-height
             >
           </div>
-          <button
-            class="button export-button"
-            type="button"
-            data-action="export-image"
-          >Download</button>
         </div>
         <p id="export-hint" class="field-hint">Non-square sizes are cropped for wallpapers</p>
       </div>
