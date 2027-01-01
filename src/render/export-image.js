@@ -2,6 +2,7 @@ import { DETAIL_MIN_CELL } from '../config.js';
 import { shouldUseDetailRaster } from './detail-raster.js';
 import { renderDetailRegion } from './draw-detail.js';
 import { drawOverview } from './draw-overview.js';
+import { getBitmapScale } from './layout.js';
 
 const RASTER_TILE_SIZE = 1024;
 
@@ -38,7 +39,7 @@ export async function exportSpiralImage(layout, settings, theme, width, height) 
     const useTiledRaster =
       exportSettings.circleMode === 'divisors' &&
       shouldUseDetailRaster(scale, exportSettings.circleSize);
-    const overviewBitmapSize = size * (size <= 501 ? 4 : 3);
+    const overviewBitmapSize = size * getBitmapScale(size);
     const useOverview =
       exportSettings.circleMode === 'primes' &&
       scale < DETAIL_MIN_CELL &&
