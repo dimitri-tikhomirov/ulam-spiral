@@ -12,19 +12,19 @@ let cachedFontFamily = '';
 let cachedDigitWidth = 0.6;
 let coverCountsBuffer = new Uint8Array(0);
 
-const cacheCanvas = document.createElement('canvas');
-const cacheCtx = cacheCanvas.getContext('2d');
-let cacheValid = false;
-let cacheKey = '';
-let cachedOffsetX = 0;
-let cachedOffsetY = 0;
+// While panning, holds a copy of the last frame to shift it on the main canvas.
+const shiftCanvas = document.createElement('canvas');
+const shiftCtx = shiftCanvas.getContext('2d');
+let lastFrameKey = '';
+let lastOffsetX = 0;
+let lastOffsetY = 0;
 
 export function resetDigitWidthCache() {
   cachedFontFamily = '';
 }
 
-export function invalidateDetailCache() {
-  cacheValid = false;
+export function invalidateLastFrame() {
+  lastFrameKey = '';
 }
 
 function getCoverCounts(length) {
@@ -76,7 +76,7 @@ function countDigits(n) {
   return 7;
 }
 
-function makeCacheKey(dpr, widthPx, heightPx, viewState, theme, settings) {
+function makeFrameKey(dpr, widthPx, heightPx, viewState, theme, settings) {
   return [
     dpr,
     widthPx,
@@ -458,11 +458,11 @@ export function drawDetail(ctx, dpr, viewState, theme, layout, settings) {
   const heightPx = ctx.canvas.height;
   if (widthPx === 0 || heightPx === 0) return;
 
-  const key = makeCacheKey(dpr, widthPx, heightPx, viewState, theme, settings);
+  const key = makeFrameKey(dpr, widthPx, heightPx, viewState, theme, settings);
 
-  if (cacheValid && key === cacheKey) {
-    const dxPx = (viewState.offsetX - cachedOffsetX) * dpr;
-    const dyPx = (viewState.offsetY - cachedOffsetY) * dpr;
+  if (key === lastFrameKey) {
+    const dxPx = (viewState.offsetX - lastOffsetX) * dpr;
+    const dyPx = (viewState.offsetY - lastOffsetY) * dpr;
     const shiftX = Math.round(dxPx);
     const shiftY = Math.round(dyPx);
     const isIntegerShift =
@@ -475,10 +475,17 @@ export function drawDetail(ctx, dpr, viewState, theme, layout, settings) {
     ) {
       if (shiftX === 0 && shiftY === 0) return;
 
+      if (shiftCanvas.width !== widthPx || shiftCanvas.height !== heightPx) {
+        shiftCanvas.width = widthPx;
+        shiftCanvas.height = heightPx;
+      }
+      shiftCtx.globalCompositeOperation = 'copy';
+      shiftCtx.drawImage(ctx.canvas, 0, 0);
+
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalCompositeOperation = 'copy';
-      ctx.drawImage(cacheCanvas, shiftX, shiftY);
+      ctx.drawImage(shiftCanvas, shiftX, shiftY);
       ctx.restore();
 
       let remY0 = 0;
@@ -543,25 +550,25 @@ export function drawDetail(ctx, dpr, viewState, theme, layout, settings) {
         );
       }
 
-      cacheCtx.globalCompositeOperation = 'copy';
-      cacheCtx.drawImage(ctx.canvas, 0, 0);
-      cachedOffsetX = viewState.offsetX;
-      cachedOffsetY = viewState.offsetY;
+      lastOffsetX = viewState.offsetX;
+      lastOffsetY = viewState.offsetY;
       return;
     }
   }
 
-  // Full redraw and cache update
-  renderDetailRegion(ctx, dpr, viewState, theme, layout, settings, 0, 0, widthPx, heightPx);
-
-  if (cacheCanvas.width !== widthPx || cacheCanvas.height !== heightPx) {
-    cacheCanvas.width = widthPx;
-    cacheCanvas.height = heightPx;
-  }
-  cacheCtx.globalCompositeOperation = 'copy';
-  cacheCtx.drawImage(ctx.canvas, 0, 0);
-  cacheValid = true;
-  cacheKey = key;
-  cachedOffsetX = viewState.offsetX;
-  cachedOffsetY = viewState.offsetY;
+  renderDetailRegion(
+    ctx,
+    dpr,
+    viewState,
+    theme,
+    layout,
+    settings,
+    0,
+    0,
+    widthPx,
+    heightPx
+  );
+  lastFrameKey = key;
+  lastOffsetX = viewState.offsetX;
+  lastOffsetY = viewState.offsetY;
 }

@@ -1,19 +1,16 @@
 import { CIRCLE_SCALE, MAX_SIZE } from '../config.js';
 import { countDivisors, isPrime } from '../math/primes.js';
 import { numberAt } from '../math/spiral.js';
+import { ALPHA_SHIFT, applyStamp, createStamp } from './circle-stamp.js';
 
 const FINE_BITMAP_SCALE = 4;
 const FINE_BITMAP_MAX_SIZE = 501;
 const COARSE_BITMAP_SCALE = 3;
 
 // For even bitmapScale, cell centers fall between 4 pixels (dist = sqrt(0.5)).
-// splatCircle reaches 0 coverage at r <= 0.207 and overtakes pi * r^2 near 0.26.
+// Stamp coverage is 0 at r <= 0.207 and overtakes pi * r^2 near 0.26.
 const EVEN_SUBPIXEL_MAX_RADIUS = 0.26;
-const HYBRID_STAMP_MIN_RADIUS = 4;
 const UPLOAD_BAND_ROWS = 256;
-const IS_LITTLE_ENDIAN =
-  new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
-const ALPHA_SHIFT = IS_LITTLE_ENDIAN ? 24 : 0;
 
 export function getBitmapScale(size) {
   return size <= FINE_BITMAP_MAX_SIZE
@@ -169,258 +166,6 @@ export function createLayout() {
     }
   }
 
-  function createFlatStamp(radius, opacity) {
-    const outer = radius + 0.5;
-    const maxDistSq = outer * outer;
-    const cx = 0.5 * bitmapScale;
-    const cy = 0.5 * bitmapScale;
-    const loopRMin = Math.floor(cy - outer);
-    const loopRMax = Math.floor(cy + outer);
-    const loopCMin = Math.floor(cx - outer);
-    const loopCMax = Math.floor(cx + outer);
-
-    const drs = [];
-    const dcs = [];
-    const offsets = [];
-    const alphas = [];
-    let rMin = Infinity;
-    let rMax = -Infinity;
-    let cMin = Infinity;
-    let cMax = -Infinity;
-
-    for (let rr = loopRMin; rr <= loopRMax; rr += 1) {
-      const dy = rr + 0.5 - cy;
-      const dySq = dy * dy;
-      const rowOffset = rr * stride;
-
-      for (let cc = loopCMin; cc <= loopCMax; cc += 1) {
-        const dx = cc + 0.5 - cx;
-        const distSq = dx * dx + dySq;
-        if (distSq >= maxDistSq) continue;
-
-        drs.push(rr);
-        dcs.push(cc);
-        offsets.push(rowOffset + cc);
-        alphas.push(opacity * Math.min(1, outer - Math.sqrt(distSq)));
-
-        if (rr < rMin) rMin = rr;
-        if (rr > rMax) rMax = rr;
-        if (cc < cMin) cMin = cc;
-        if (cc > cMax) cMax = cc;
-      }
-    }
-
-    return {
-      hybrid: false,
-      dr: Int16Array.from(drs),
-      dc: Int16Array.from(dcs),
-      offsets: Int32Array.from(offsets),
-      alpha: Float32Array.from(alphas),
-      rMin,
-      rMax,
-      cMin,
-      cMax,
-    };
-  }
-
-  function createHybridStamp(radius, opacity) {
-    const outer = radius + 0.5;
-    const outerSq = outer * outer;
-    const inner = Math.max(0, radius - 0.5);
-    const innerSq = inner * inner;
-    const cx = 0.5 * bitmapScale;
-    const cy = 0.5 * bitmapScale;
-    const loopRMin = Math.floor(cy - outer);
-    const loopRMax = Math.floor(cy + outer);
-
-    const spans = [];
-    const edr = [];
-    const edc = [];
-    const eoff = [];
-    const ea = [];
-    let rMin = Infinity;
-    let rMax = -Infinity;
-    let cMin = Infinity;
-    let cMax = -Infinity;
-
-    for (let rr = loopRMin; rr <= loopRMax; rr += 1) {
-      const dy = rr + 0.5 - cy;
-      const dySq = dy * dy;
-      if (dySq >= outerSq) continue;
-
-      const outerHalfX = Math.sqrt(outerSq - dySq);
-      const cStart = Math.ceil(cx - outerHalfX - 0.5);
-      const cEnd = Math.floor(cx + outerHalfX - 0.5);
-      if (cStart > cEnd) continue;
-
-      let sStart = 1;
-      let sEnd = 0;
-      if (dySq < innerSq) {
-        const innerHalfX = Math.sqrt(innerSq - dySq);
-        sStart = Math.ceil(cx - innerHalfX - 0.5);
-        sEnd = Math.floor(cx + innerHalfX - 0.5);
-      }
-
-      const hasSolid = sStart <= sEnd;
-      if (hasSolid) {
-        spans.push(rr, sStart, sEnd);
-        if (rr < rMin) rMin = rr;
-        if (rr > rMax) rMax = rr;
-        if (sStart < cMin) cMin = sStart;
-        if (sEnd > cMax) cMax = sEnd;
-      }
-
-      const rowOff = rr * stride;
-      const leftEnd = hasSolid ? Math.min(sStart - 1, cEnd) : cEnd;
-
-      for (let cc = cStart; cc <= leftEnd; cc += 1) {
-        const dx = cc + 0.5 - cx;
-        const distSq = dx * dx + dySq;
-        if (distSq >= outerSq) continue;
-
-        edr.push(rr);
-        edc.push(cc);
-        eoff.push(rowOff + cc);
-        ea.push(opacity * Math.min(1, outer - Math.sqrt(distSq)));
-
-        if (rr < rMin) rMin = rr;
-        if (rr > rMax) rMax = rr;
-        if (cc < cMin) cMin = cc;
-        if (cc > cMax) cMax = cc;
-      }
-
-      if (hasSolid) {
-        const rightStart = Math.max(sEnd + 1, cStart);
-        for (let cc = rightStart; cc <= cEnd; cc += 1) {
-          const dx = cc + 0.5 - cx;
-          const distSq = dx * dx + dySq;
-          if (distSq >= outerSq) continue;
-
-          edr.push(rr);
-          edc.push(cc);
-          eoff.push(rowOff + cc);
-          ea.push(opacity * Math.min(1, outer - Math.sqrt(distSq)));
-
-          if (rr < rMin) rMin = rr;
-          if (rr > rMax) rMax = rr;
-          if (cc < cMin) cMin = cc;
-          if (cc > cMax) cMax = cc;
-        }
-      }
-    }
-
-    return {
-      hybrid: true,
-      spans: Int16Array.from(spans),
-      edr: Int16Array.from(edr),
-      edc: Int16Array.from(edc),
-      eoff: Int32Array.from(eoff),
-      ea: Float32Array.from(ea),
-      rMin,
-      rMax,
-      cMin,
-      cMax,
-    };
-  }
-
-  function createStamp(radius, opacity) {
-    return radius >= HYBRID_STAMP_MIN_RADIUS
-      ? createHybridStamp(radius, opacity)
-      : createFlatStamp(radius, opacity);
-  }
-
-  // Composites a stamp, clipped to a pixel rect with exclusive right and bottom.
-  function applyStamp(
-    stamp,
-    baseRow,
-    baseCol,
-    left,
-    top,
-    right,
-    bottom,
-    opacity,
-    invOpacity
-  ) {
-    const rMin = baseRow + stamp.rMin;
-    const rMax = baseRow + stamp.rMax;
-    const cMin = baseCol + stamp.cMin;
-    const cMax = baseCol + stamp.cMax;
-    if (rMax < top || rMin >= bottom || cMax < left || cMin >= right) return;
-
-    const inBounds =
-      rMin >= top && rMax < bottom && cMin >= left && cMax < right;
-
-    if (!stamp.hybrid) {
-      const { offsets, alpha } = stamp;
-      const len = offsets.length;
-      if (inBounds) {
-        const base = baseRow * stride + baseCol;
-        for (let i = 0; i < len; i += 1) {
-          const idx = base + offsets[i];
-          alphaBuffer[idx] += (1 - alphaBuffer[idx]) * alpha[i];
-        }
-        return;
-      }
-
-      const { dr, dc } = stamp;
-      for (let i = 0; i < len; i += 1) {
-        const rr = baseRow + dr[i];
-        const cc = baseCol + dc[i];
-        if (rr < top || rr >= bottom || cc < left || cc >= right) continue;
-        const idx = rr * stride + cc;
-        alphaBuffer[idx] += (1 - alphaBuffer[idx]) * alpha[i];
-      }
-      return;
-    }
-
-    const { spans, eoff, ea, edr, edc } = stamp;
-    const solidOpaque = opacity === 1;
-
-    if (inBounds) {
-      const base = baseRow * stride + baseCol;
-      for (let i = 0; i < spans.length; i += 3) {
-        const rowBase = base + spans[i] * stride;
-        const start = rowBase + spans[i + 1];
-        const end = rowBase + spans[i + 2] + 1;
-        if (solidOpaque) {
-          alphaBuffer.fill(1, start, end);
-        } else {
-          for (let idx = start; idx < end; idx += 1) {
-            alphaBuffer[idx] = alphaBuffer[idx] * invOpacity + opacity;
-          }
-        }
-      }
-      for (let i = 0; i < eoff.length; i += 1) {
-        const idx = base + eoff[i];
-        alphaBuffer[idx] += (1 - alphaBuffer[idx]) * ea[i];
-      }
-      return;
-    }
-
-    for (let i = 0; i < spans.length; i += 3) {
-      const rr = baseRow + spans[i];
-      if (rr < top || rr >= bottom) continue;
-      const start = rr * stride + Math.max(left, baseCol + spans[i + 1]);
-      const end = rr * stride + Math.min(right, baseCol + spans[i + 2] + 1);
-      if (start >= end) continue;
-      if (solidOpaque) {
-        alphaBuffer.fill(1, start, end);
-      } else {
-        for (let idx = start; idx < end; idx += 1) {
-          alphaBuffer[idx] = alphaBuffer[idx] * invOpacity + opacity;
-        }
-      }
-    }
-
-    for (let i = 0; i < edr.length; i += 1) {
-      const rr = baseRow + edr[i];
-      const cc = baseCol + edc[i];
-      if (rr < top || rr >= bottom || cc < left || cc >= right) continue;
-      const idx = rr * stride + cc;
-      alphaBuffer[idx] += (1 - alphaBuffer[idx]) * ea[i];
-    }
-  }
-
   // Redraws a rect of cells, including circles reaching in from outside it.
   // Bounds are in capacity cells, with exclusive ends.
   function rasterizeRegion(rowStart, rowEnd, colStart, colEnd, paint) {
@@ -443,9 +188,9 @@ export function createLayout() {
     const right = Math.min(regionRight, gridEnd * bitmapScale);
     const bottom = Math.min(regionBottom, gridEnd * bitmapScale);
 
-    const invOpacity = 1 - opacity;
     const oddScale = bitmapScale % 2 === 1;
     const halfCell = (bitmapScale - 1) >> 1;
+    const cellCenter = bitmapScale / 2;
     const subpixelMaxR = oddScale ? 0.5 : EVEN_SUBPIXEL_MAX_RADIUS;
     const subpixelMaxD = Math.floor(subpixelMaxR / radiusUnit);
     const subpixelFactor = opacity * Math.PI * radiusUnit * radiusUnit;
@@ -492,19 +237,25 @@ export function createLayout() {
 
         let stamp = stamps[d];
         if (!stamp) {
-          stamp = createStamp(d * radiusUnit, opacity);
+          stamp = createStamp(
+            d * radiusUnit,
+            opacity,
+            cellCenter,
+            cellCenter,
+            stride
+          );
           stamps[d] = stamp;
         }
         applyStamp(
+          alphaBuffer,
+          stride,
           stamp,
           baseRow,
           baseCol,
           left,
           top,
           right,
-          bottom,
-          opacity,
-          invOpacity
+          bottom
         );
       }
     }

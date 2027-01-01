@@ -1,10 +1,11 @@
 import { DETAIL_MIN_CELL, HOVER_RING_MIN_CELL } from '../config.js';
 import {
   drawDetail,
-  invalidateDetailCache,
+  invalidateLastFrame,
   resetDigitWidthCache,
 } from './draw-detail.js';
 import { drawOverview } from './draw-overview.js';
+import { warmUpDetail } from './warm-up.js';
 
 export function createRenderer(
   canvas,
@@ -20,6 +21,7 @@ export function createRenderer(
   let dpr = window.devicePixelRatio || 1;
   let hoveredCell = null;
   let rafId = 0;
+  let hasDrawnDetail = false;
 
   function syncCanvasSize() {
     dpr = window.devicePixelRatio || 1;
@@ -81,10 +83,11 @@ export function createRenderer(
     const cellDevicePx = viewState.scale * dpr;
 
     if (cellDevicePx < DETAIL_MIN_CELL) {
-      invalidateDetailCache();
+      invalidateLastFrame();
       drawOverview(ctx, dpr, viewState, theme, layout, settings);
     } else {
       drawDetail(ctx, dpr, viewState, theme, layout, settings);
+      hasDrawnDetail = true;
     }
 
     drawHoverRing(viewState, theme);
@@ -155,6 +158,17 @@ export function createRenderer(
   overlayCanvas.width = canvas.width;
   overlayCanvas.height = canvas.height;
   view.fit(getSettings().size, initialWidth, initialHeight);
+
+  requestAnimationFrame(() => {
+    warmUpDetail(
+      canvas,
+      dpr,
+      layout,
+      getSettings,
+      getTheme,
+      () => hasDrawnDetail
+    );
+  });
 
   return {
     requestRender,
