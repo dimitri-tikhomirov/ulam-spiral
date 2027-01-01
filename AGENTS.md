@@ -4,8 +4,7 @@ Interactive Ulam spiral viewer: vanilla ES modules, Canvas 2D, Vite. No framewor
 
 ## Commands and deployment
 
-- `npm run dev` (port 5173) and `npm run preview` (port 4173). Stick to these two ports: the user's firewall allows only them.
-- **Run `npm run build` before every commit and commit `dist/`.** CI (`.github/workflows/static.yml`) never builds; a push to `main` deploys the committed `dist/` to GitHub Pages as is.
+- Run `npm run build` before every commit and commit `dist/`. CI (`.github/workflows/static.yml`) never builds; a push to `main` deploys the committed `dist/` to GitHub Pages as is.
 - `src/math/` and `src/state/` have no DOM dependencies, so check them in Node: `node --input-type=module -e "import { getStats } from './src/math/primes.js'; console.log(getStats(317))"`. Everything in `src/render/` needs a browser.
 - The service worker (`autoUpdate`) runs only in builds over HTTPS or `localhost`. After a deploy, the first load may still show the old version.
 

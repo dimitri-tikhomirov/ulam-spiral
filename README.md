@@ -12,7 +12,7 @@ There are many options in the UI for adjusting the spiral's layout and appearanc
 
 - **Full support on phones**: Responsive design that adapts to small screens, supports one-finger panning and two-finger pinch-to-zoom, and lets you tap any cell to show detailed information about its number.
 - **Installable and works offline**: You can install the app from your browser and then use it completely offline.
-- **Creating wallpapers and artwork**: The image export option renders a lossless `.png` file at resolutions up to 9999x9999. It automatically hides the UI, grid lines, and numbers. You can enter non-square dimensions to save desktop or phone wallpapers. The spiral is automatically cropped evenly.
+- **Creating wallpapers and artwork**: The image export option renders a lossless `.png` file at resolutions up to 9999x9999. It automatically hides grid lines and numbers. You can enter non-square dimensions to save desktop or phone wallpapers. The spiral is automatically cropped evenly.
 - **Shareable settings**: Exporting settings saves a `.json` file that can be imported later to restore the exact configuration.
 
 ## Keyboard controls
