@@ -1,3 +1,9 @@
+import {
+  DETAIL_RASTER_EXTENDED_MAX_CELL,
+  DETAIL_RASTER_EXTENDED_MAX_CIRCLE_SIZE,
+  DETAIL_RASTER_MAX_CELL,
+} from '../config.js';
+
 const IS_LITTLE_ENDIAN =
   new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
 const SUBPIXEL_STEPS = 4;
@@ -14,6 +20,15 @@ let bufferH = 0;
 let stampCache = new Map();
 let stampCacheRadiusUnit = -1;
 let stampCacheOpacity = -1;
+
+// Large circles overlap heavily, so vector fills overtake the raster sooner.
+export function shouldUseDetailRaster(cellDevicePx, circleSize) {
+  const maxCell =
+    circleSize <= DETAIL_RASTER_EXTENDED_MAX_CIRCLE_SIZE
+      ? DETAIL_RASTER_EXTENDED_MAX_CELL
+      : DETAIL_RASTER_MAX_CELL;
+  return cellDevicePx <= maxCell;
+}
 
 function ensureBuffers(width, height) {
   if (width > bufferW || height > bufferH) {

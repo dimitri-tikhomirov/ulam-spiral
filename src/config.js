@@ -11,6 +11,8 @@ export const MAX_CELL = 96;
 export const MIN_GRID_PX = 32;
 export const DETAIL_MIN_CELL = 4;
 export const DETAIL_RASTER_MAX_CELL = 8;
+export const DETAIL_RASTER_EXTENDED_MAX_CELL = 16;
+export const DETAIL_RASTER_EXTENDED_MAX_CIRCLE_SIZE = 0.05;
 export const HOVER_RING_MIN_CELL = 6;
 
 export const ZOOM_STEP = 1.25;

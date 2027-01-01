@@ -1,6 +1,9 @@
-import { CIRCLE_SCALE, DETAIL_RASTER_MAX_CELL } from '../config.js';
+import { CIRCLE_SCALE } from '../config.js';
 import { numberAt } from '../math/spiral.js';
-import { drawDetailDivisorsRaster } from './detail-raster.js';
+import {
+  drawDetailDivisorsRaster,
+  shouldUseDetailRaster,
+} from './detail-raster.js';
 import { contrastRatio, relativeLuminance } from './theme.js';
 
 const MIN_COVER_RADIUS = 0.35;
@@ -254,7 +257,8 @@ export function renderDetailRegion(
   ctx.clip();
 
   if (circleMode === 'divisors') {
-    if (scale * dpr <= DETAIL_RASTER_MAX_CELL) {
+    // The raster does not track number coverage, so visible numbers need vectors.
+    if (!anyNumbersVisible && shouldUseDetailRaster(scale * dpr, circleSize)) {
       drawDetailDivisorsRaster(
         ctx,
         dpr,
